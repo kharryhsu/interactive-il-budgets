@@ -30,6 +30,11 @@ bash poster/build.sh
 1. **Set Authors (and Optional Logo):** Edit `meta` in `poster/data/results.json`:
    - `"authors"` (Group 16 / `RPL_group16.pdf` is already set).
    - Optional `"logo_path"` (relative to `poster/`, e.g., `"assets/ntu_logo.png"`).
-2. **Results:** `data/results.json` is filled from the raw logs (`rollouts.jsonl`, `cuts.csv`); a result
-   not there yet is `null` and is drawn as "result pending". Don't run `sync_from_logs.py`: it reads
-   field names our logs don't have and would write 0/100.
+2. **Results:** once per task, fill `data/results.json` from its logs; an unfinished eval stays "result pending":
+   ```bash
+   python3 poster/src/scripts/sync_from_logs.py \
+     --task place_burger_fries \
+     --eval-dir eval_result/place_burger_fries \
+     --cuts-csv runs/place_burger_fries/cuts.csv
+   ```
+   Then run `bash poster/build.sh`.
