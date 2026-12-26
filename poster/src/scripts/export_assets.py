@@ -8,7 +8,6 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TEX_DIR = ROOT / "src" / "tex"
 TAB_DIR = ROOT / ".build" / "tables"
 SVG_DIR = ROOT / "exports" / "svg"
 PNG_DIR = ROOT / "exports" / "png"
@@ -108,10 +107,6 @@ def main() -> None:
     PNG_DIR.mkdir(parents=True, exist_ok=True)
 
     items = [
-        ("fig_pipeline", f"\\input{{{TEX_DIR / 'fig_pipeline.tex'}}}", 400),
-        ("tab_methods", f"\\input{{{TAB_DIR / 'tab_methods.tex'}}}", 390),
-        ("tab_frames_summary", f"\\input{{{TAB_DIR / 'tab_frames_summary.tex'}}}", 370),
-        ("tab_budget_cuts", f"\\input{{{TAB_DIR / 'tab_budget_cuts.tex'}}}", 370),
         (
             "qr_github",
             r"{\centering\qrcode[height=60mm]{\PosterQrUrl}\\[2mm]{\fontsize{20}{24}\selectfont\bfseries\color{cNavy}\PosterQrLabel}\par}",

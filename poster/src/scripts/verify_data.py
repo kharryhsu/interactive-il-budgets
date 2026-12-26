@@ -29,9 +29,9 @@ def verify(data_path: Path) -> None:
             if not unit_dict:
                 continue
             for method, rec in unit_dict.items():
-                succ = rec.get("success")
-                if succ is None:
+                if rec is None:  # not evaluated yet
                     continue
+                succ = rec["success"]
                 fixed = rec["fixed"]
                 broke = rec["broke"]
                 assert fixed - broke == succ - base_succ, (
@@ -44,18 +44,19 @@ def verify(data_path: Path) -> None:
                     f"{task_name}/{unit}/{method}: exact p={exact_p:.6f} vs recorded {recorded_p}"
                 )
 
-        for pair_name, rec in task.get("pairwise_frames", {}).items():
-            b, c = rec["discordant"]
-            assert abs(c - b) == abs(rec["diff"]), f"{task_name}/{pair_name}: diff mismatch"
-            exact_p = mcnemar_exact_two_sided(b, c)
-            assert abs(exact_p - rec["p"]) < 5e-4, (
-                f"{task_name}/{pair_name}: exact p={exact_p:.6f} vs recorded {rec['p']}"
-            )
+        for unit, pairs in task["pairwise"].items():
+            for pair_name, rec in pairs.items():
+                b, c = rec["discordant"]
+                assert c - b == rec["diff"], f"{task_name}/{unit}/{pair_name}: diff mismatch"
+                exact_p = mcnemar_exact_two_sided(b, c)
+                assert abs(exact_p - rec["p"]) < 5e-4, (
+                    f"{task_name}/{unit}/{pair_name}: exact p={exact_p:.6f} vs recorded {rec['p']}"
+                )
 
-    # Sanity-check click_bell cuts equal F=1542
-    cb = data["tasks"]["click_bell"]
-    for m, cut in cb["cuts"]["frames"].items():
-        assert cut["frames"] == cb["f_budget"], f"click_bell/{m}: frames != F"
+        # Every cut must sit exactly on its unit's budget level
+        for unit, cuts in task["cuts"].items():
+            for method, cut in cuts.items():
+                assert cut[unit] == cut["level"], f"{task_name}/{unit}/{method}: {cut[unit]} != {cut['level']}"
 
     print(f"[OK] Verified all data invariants and exact McNemar p-values in {data_path}")
 

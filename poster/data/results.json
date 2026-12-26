@@ -1,22 +1,19 @@
 {
   "meta": {
     "group_id": "16",
-    "output_filename": "RPL_group_16.pdf",
-    "title": "Does the Budget Unit Decide the Winner? Evaluating Interactive Imitation Learning on ACT",
-    "authors": "[Author 1], [Author 2], [Author 3]",
+    "output_filename": "RPL_group16.pdf",
+    "title": "Does the Budget Unit Matter? Evaluating Interactive Imitation Learning on ACT",
+    "authors": "[Author 1], [Author 2], [Author 3], [Author 4]",
     "affiliation": "Dept. of CSIE, National Taiwan University",
     "course": "115-1 Robot Perception and Learning  |  Group 16",
-    "qr_url": "https://github.com/kharryhsu/ACT-learning-from-mistakes",
-    "qr_label": "Code & Logs",
+    "qr_url": "https://kharryhsu.github.io/interactive-il-budgets/",
+    "qr_label": "Project page",
     "logo_path": null
-  },
-  "display": {
-    "show_partial_takeovers": true
   },
   "tasks": {
     "click_bell": {
       "label": "click_bell",
-      "short_desc": "Short-Horizon Single-Stage (~50–65 steps)",
+      "short_desc": "Short-Horizon Single-Stage (~50\u201365 steps)",
       "step_lim": 400,
       "n_test": 100,
       "l_demo": 77.1,
@@ -46,30 +43,124 @@
           "t_fail": 31,
           "t_fa": 3,
           "t_succ": 69,
-          "auc_range": [0.88, 0.91],
-          "timer_check": [0.16, 0.22],
+          "auc_range": [
+            0.88,
+            0.91
+          ],
+          "timer_check": [
+            0.16,
+            0.22
+          ],
           "median_step": 18
         }
       },
       "cuts": {
         "frames": {
-          "moredemos": {"rollouts": 26, "takeovers": 26, "frames": 1542, "failed": 0, "train_eps": 76, "train_frames": 5397},
-          "uniform": {"rollouts": 38, "takeovers": 35, "frames": 1542, "failed": 0, "train_eps": 85, "train_frames": 5397},
-          "disagreement": {"rollouts": 200, "takeovers": 42, "frames": 1542, "failed": 0, "train_eps": 92, "train_frames": 5397}
+          "disagreement": {
+            "level": 1542,
+            "rollouts": 200,
+            "takeovers": 42,
+            "frames": 1542,
+            "failed": 0
+          },
+          "moredemos": {
+            "level": 1542,
+            "rollouts": 26,
+            "takeovers": 26,
+            "frames": 1542,
+            "failed": 0
+          },
+          "risk": {
+            "level": 1542,
+            "rollouts": 126,
+            "takeovers": 41,
+            "frames": 1542,
+            "failed": 0
+          },
+          "uniform": {
+            "level": 1542,
+            "rollouts": 38,
+            "takeovers": 35,
+            "frames": 1542,
+            "failed": 0
+          }
         }
       },
       "eval": {
-        "base": {"success": 71, "n": 100, "avg_steps": 48.8},
+        "base": {
+          "success": 71,
+          "n": 100
+        },
         "frames": {
-          "uniform": {"success": 84, "n": 100, "avg_steps": 68.3, "fixed": 22, "broke": 9, "p_vs_base": 0.0294},
-          "disagreement": {"success": 90, "n": 100, "avg_steps": 67.5, "fixed": 26, "broke": 7, "p_vs_base": 0.0013},
-          "moredemos": {"success": 95, "n": 100, "avg_steps": 61.3, "fixed": 24, "broke": 0, "p_vs_base": 0.00000012}
+          "moredemos": {
+            "success": 95,
+            "n": 100,
+            "fixed": 24,
+            "broke": 0,
+            "p_vs_base": 1.1920928955078125e-07
+          },
+          "uniform": {
+            "success": 84,
+            "n": 100,
+            "fixed": 22,
+            "broke": 9,
+            "p_vs_base": 0.029449373483657837
+          },
+          "disagreement": {
+            "success": 90,
+            "n": 100,
+            "fixed": 26,
+            "broke": 7,
+            "p_vs_base": 0.0013187271542847157
+          },
+          "risk": null
         }
       },
-      "pairwise_frames": {
-        "uniform_vs_disagreement": {"diff": 6, "discordant": [4, 10], "p": 0.1796},
-        "uniform_vs_moredemos": {"diff": 11, "discordant": [1, 12], "p": 0.0034},
-        "disagreement_vs_moredemos": {"diff": 5, "discordant": [4, 9], "p": 0.2668}
+      "pairwise": {
+        "frames": {
+          "moredemos_vs_uniform": {
+            "diff": -11,
+            "discordant": [
+              12,
+              1
+            ],
+            "p": 0.00341796875
+          },
+          "moredemos_vs_disagreement": {
+            "diff": -5,
+            "discordant": [
+              9,
+              4
+            ],
+            "p": 0.266845703125
+          },
+          "uniform_vs_disagreement": {
+            "diff": 6,
+            "discordant": [
+              4,
+              10
+            ],
+            "p": 0.1795654296875
+          }
+        }
+      },
+      "collection": {
+        "moredemos": {
+          "median_trigger": 0.0,
+          "median_frames": 60.5
+        },
+        "uniform": {
+          "median_trigger": 23,
+          "median_frames": 39
+        },
+        "disagreement": {
+          "median_trigger": 50.0,
+          "median_frames": 37.0
+        },
+        "risk": {
+          "median_trigger": 18,
+          "median_frames": 38
+        }
       }
     },
     "place_burger_fries": {
@@ -77,51 +168,239 @@
       "short_desc": "Long-Horizon Dual-Object Multi-Stage (~225 steps)",
       "step_lim": 500,
       "n_test": 100,
-      "l_demo": null,
-      "f_budget": null,
-      "l_act": null,
+      "l_demo": 240.92,
+      "f_budget": 4818,
+      "l_act": 226,
       "eval": {
-        "base": {"success": 55, "n": 100, "avg_steps": 227.5},
+        "base": {
+          "success": 55,
+          "n": 100
+        },
         "frames": {
-          "uniform": {"success": 60, "n": 100, "avg_steps": 223.3, "fixed": 17, "broke": 12, "p_vs_base": 0.4583},
-          "moredemos": {"success": 65, "n": 100, "avg_steps": 225.7, "fixed": 20, "broke": 10, "p_vs_base": 0.0987},
-          "disagreement": {"success": 70, "n": 100, "avg_steps": 224.6, "fixed": 18, "broke": 3, "p_vs_base": 0.0015},
-          "risk": {"success": 73, "n": 100, "avg_steps": 234.2, "fixed": 23, "broke": 5, "p_vs_base": 0.0009}
+          "moredemos": {
+            "success": 65,
+            "n": 100,
+            "fixed": 20,
+            "broke": 10,
+            "p_vs_base": 0.09873714670538902
+          },
+          "uniform": {
+            "success": 60,
+            "n": 100,
+            "fixed": 17,
+            "broke": 12,
+            "p_vs_base": 0.45825831964612007
+          },
+          "disagreement": {
+            "success": 70,
+            "n": 100,
+            "fixed": 18,
+            "broke": 3,
+            "p_vs_base": 0.0014896392822265625
+          },
+          "risk": {
+            "success": 71,
+            "n": 100,
+            "fixed": 21,
+            "broke": 5,
+            "p_vs_base": 0.002493917942047119
+          }
         },
         "takeovers": {
-          "uniform": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null, "partial": {"success": 33, "n": 42}},
-          "disagreement": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null},
-          "risk": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null}
+          "uniform": {
+            "success": 70,
+            "n": 100,
+            "fixed": 21,
+            "broke": 6,
+            "p_vs_base": 0.005924612283706665
+          },
+          "disagreement": {
+            "success": 70,
+            "n": 100,
+            "fixed": 20,
+            "broke": 5,
+            "p_vs_base": 0.004077315330505371
+          },
+          "risk": {
+            "success": 77,
+            "n": 100,
+            "fixed": 25,
+            "broke": 3,
+            "p_vs_base": 2.744048833847046e-05
+          }
         },
         "rollouts": {
-          "uniform": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null},
-          "disagreement": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null},
-          "risk": {"success": null, "n": 100, "avg_steps": null, "fixed": null, "broke": null, "p_vs_base": null}
+          "uniform": null,
+          "disagreement": null,
+          "risk": null
         }
-      },
-      "pairwise_frames": {
-        "uniform_vs_moredemos": {"diff": 5, "discordant": [10, 15], "p": 0.4244},
-        "uniform_vs_disagreement": {"diff": 10, "discordant": [9, 19], "p": 0.0872},
-        "uniform_vs_risk": {"diff": 13, "discordant": [10, 23], "p": 0.0351},
-        "moredemos_vs_disagreement": {"diff": 5, "discordant": [11, 16], "p": 0.4421},
-        "moredemos_vs_risk": {"diff": 8, "discordant": [16, 24], "p": 0.2682},
-        "disagreement_vs_risk": {"diff": 3, "discordant": [10, 13], "p": 0.6776}
       },
       "cuts": {
         "frames": {
-          "uniform": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "disagreement": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "risk": {"rollouts": null, "takeovers": null, "frames": null, "failed": null}
+          "disagreement": {
+            "level": 4818,
+            "rollouts": 60,
+            "takeovers": 30,
+            "frames": 4818,
+            "failed": 2
+          },
+          "moredemos": {
+            "level": 4818,
+            "rollouts": 23,
+            "takeovers": 23,
+            "frames": 4818,
+            "failed": 0
+          },
+          "risk": {
+            "level": 4818,
+            "rollouts": 55,
+            "takeovers": 23,
+            "frames": 4818,
+            "failed": 2
+          },
+          "uniform": {
+            "level": 4818,
+            "rollouts": 32,
+            "takeovers": 31,
+            "frames": 4818,
+            "failed": 2
+          }
         },
         "takeovers": {
-          "uniform": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "disagreement": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "risk": {"rollouts": null, "takeovers": null, "frames": null, "failed": null}
+          "disagreement": {
+            "level": 28,
+            "rollouts": 58,
+            "takeovers": 28,
+            "frames": 4581,
+            "failed": 2
+          },
+          "risk": {
+            "level": 28,
+            "rollouts": 64,
+            "takeovers": 28,
+            "frames": 6089,
+            "failed": 2
+          },
+          "uniform": {
+            "level": 28,
+            "rollouts": 29,
+            "takeovers": 28,
+            "frames": 4322,
+            "failed": 1
+          }
         },
         "rollouts": {
-          "uniform": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "disagreement": {"rollouts": null, "takeovers": null, "frames": null, "failed": null},
-          "risk": {"rollouts": null, "takeovers": null, "frames": null, "failed": null}
+          "disagreement": {
+            "level": 45,
+            "rollouts": 45,
+            "takeovers": 21,
+            "frames": 3439,
+            "failed": 2
+          },
+          "uniform": {
+            "level": 45,
+            "rollouts": 45,
+            "takeovers": 44,
+            "frames": 7037,
+            "failed": 2
+          }
+        }
+      },
+      "pairwise": {
+        "frames": {
+          "moredemos_vs_uniform": {
+            "diff": -5,
+            "discordant": [
+              15,
+              10
+            ],
+            "p": 0.42435622215270996
+          },
+          "moredemos_vs_disagreement": {
+            "diff": 5,
+            "discordant": [
+              11,
+              16
+            ],
+            "p": 0.44206833839416504
+          },
+          "moredemos_vs_risk": {
+            "diff": 6,
+            "discordant": [
+              6,
+              12
+            ],
+            "p": 0.237884521484375
+          },
+          "uniform_vs_disagreement": {
+            "diff": 10,
+            "discordant": [
+              9,
+              19
+            ],
+            "p": 0.08715855330228806
+          },
+          "uniform_vs_risk": {
+            "diff": 11,
+            "discordant": [
+              8,
+              19
+            ],
+            "p": 0.052238985896110535
+          },
+          "disagreement_vs_risk": {
+            "diff": 1,
+            "discordant": [
+              11,
+              12
+            ],
+            "p": 1.0
+          }
+        },
+        "takeovers": {
+          "uniform_vs_disagreement": {
+            "diff": 0,
+            "discordant": [
+              8,
+              8
+            ],
+            "p": 1.0
+          },
+          "uniform_vs_risk": {
+            "diff": 7,
+            "discordant": [
+              8,
+              15
+            ],
+            "p": 0.21003961563110352
+          },
+          "disagreement_vs_risk": {
+            "diff": 7,
+            "discordant": [
+              7,
+              14
+            ],
+            "p": 0.18924713134765625
+          }
+        },
+        "rollouts": {}
+      },
+      "collection": {
+        "moredemos": {
+          "median_trigger": 0,
+          "median_frames": 218
+        },
+        "uniform": {
+          "median_trigger": 103,
+          "median_frames": 193
+        },
+        "disagreement": {
+          "median_trigger": 181.0,
+          "median_frames": 202.0
+        },
+        "risk": {
+          "median_trigger": 85.0,
+          "median_frames": 228.0
         }
       }
     }
