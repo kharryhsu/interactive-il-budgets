@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from film import film  # noqa: E402
+from film import film, film_past_success  # noqa: E402
 
 
 class FakeCamera:
@@ -62,6 +62,56 @@ def test_films_each_observation_from_the_head_view() -> None:
     assert frames[0].shape == (6, 8, 3) and frames[0].dtype == np.uint8
     assert [int(f[0, 0, 0]) for f in frames] == [25, 51, 76]
     assert all(set(o) == {"obs"} for o in observations), "the policy's observation is unchanged"
+
+
+class FakeRollout:
+    """Upstream's take_action: it stops acting, and latches eval_success, once check_success() holds."""
+
+    def __init__(self, solved_at):
+        self.eval_success, self.take_action_cnt, self.solved_at, self.full_actions = False, 0, solved_at, 0
+
+    def check_success(self):
+        return self.take_action_cnt >= self.solved_at
+
+    def take_action(self, action, action_type="qpos"):
+        if self.eval_success:
+            return
+        self.take_action_cnt += 1
+        if self.check_success():
+            self.eval_success = True
+            return
+        self.full_actions += 1
+
+    def run(self, limit=10):
+        while not (self.eval_success or self.take_action_cnt >= limit):
+            self.take_action(None)
+
+
+def test_keeps_acting_after_success() -> None:
+    env = FakeRollout(solved_at=3)
+    success_step = film_past_success(env, 4)
+    env.run()
+    assert success_step() == 3
+    assert env.take_action_cnt == 7 and env.eval_success
+    assert env.full_actions == 6, "the actions after success run in full, not cut off by the latched success"
+
+
+def test_success_counts_when_the_step_limit_ends_the_tail() -> None:
+    env = FakeRollout(solved_at=9)
+    success_step = film_past_success(env, 4)
+    env.run()
+    assert env.take_action_cnt == 10 and success_step() == 9
+
+
+def test_no_tail_and_no_success_change_nothing() -> None:
+    env = FakeRollout(solved_at=3)
+    success_step = film_past_success(env, 0)
+    env.run()
+    assert env.take_action_cnt == 3 and success_step() == 3
+    env = FakeRollout(solved_at=99)
+    success_step = film_past_success(env, 4)
+    env.run()
+    assert env.take_action_cnt == 10 and success_step() is None and not env.eval_success
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
 Start intervention/policy_server.py for the checkpoint, then from the repo root in the RoboTwin env:
     python intervention/record_video.py <task> <seed> <checkpoint> <out.mp4> --port <port> \\
-        [--method disagreement|risk --theta <theta> --K <K> | --method uniform --l_act <L_ACT>]
+        [--method disagreement|risk --theta <theta> --K <K> | --method uniform --l_act <L_ACT>] [--after_success <steps>]
 
 Writes <out.mp4> and <out.json> (outcome, and the video frame at which the expert took over).
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from collect import make_trigger
 from episodes import git_commit, open_sim
-from film import film
+from film import film, film_past_success
 
 
 def main() -> None:
@@ -35,6 +35,7 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=960)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--after_success", type=int, default=0, help="steps the policy keeps acting after it succeeds")
     args = parser.parse_args()
     needed = {None: (), "uniform": ("l_act",)}.get(args.method, ("theta", "K"))
     if any(getattr(args, name) is None for name in needed):
@@ -56,10 +57,13 @@ def main() -> None:
         frames += 1
 
     film(sim.env, write, args.width, args.height)
+    success_step = film_past_success(sim.env, args.after_success)
     takeover_frame = None
     try:
         act = sim.run_act(args.seed, make_trigger(settings, args.seed) if args.method else None)
-        end = act.end
+        steps, end = act.steps, act.end
+        if success_step() is not None:
+            steps, end = success_step(), "success"
         if end == "stopped":
             takeover_frame = frames
             with tempfile.TemporaryDirectory() as scratch:  # the correction itself is not kept
@@ -69,8 +73,9 @@ def main() -> None:
         if encoder.wait():
             raise RuntimeError(f"ffmpeg failed on {args.out}")
     record = {"task": args.task, "seed": args.seed, "checkpoint": args.checkpoint, **settings,
-              "outcome": "success" if end == "success" else "fail", "stop_cause": end, "steps_act": act.steps,
-              "takeover_frame": takeover_frame, "video_frames": frames, "fps": args.fps, "commit": git_commit()}
+              "outcome": "success" if end == "success" else "fail", "stop_cause": end, "steps_act": steps,
+              "takeover_frame": takeover_frame, "video_frames": frames, "fps": args.fps,
+              "after_success": args.after_success, "commit": git_commit()}
     args.out.with_suffix(".json").write_text(json.dumps(record, indent=1) + "\n")
     print(record)
 

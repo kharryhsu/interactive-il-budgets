@@ -29,3 +29,24 @@ def film(env: Any, write: Callable[[np.ndarray], None], width: int, height: int)
         return obs
 
     env.get_obs = filmed
+
+
+def film_past_success(env: Any, steps: int) -> Callable[[], int | None]:
+    """Let the policy act `steps` more times after the task succeeds. Good for one rollout.
+
+    The simulator counts a success at first contact, so a clip that stops there can look unfinished.
+    Returns a function that gives the step of the success, or None.
+    """
+    take_action, solved_at = env.take_action, None
+
+    def acted(*args, **kwargs):
+        nonlocal solved_at
+        take_action(*args, **kwargs)
+        if solved_at is None and env.eval_success:
+            solved_at = env.take_action_cnt
+            env.check_success = lambda: False  # a latched success would cut every later action short
+        if solved_at is not None:
+            env.eval_success = env.take_action_cnt - solved_at >= steps
+
+    env.take_action = acted
+    return lambda: solved_at
