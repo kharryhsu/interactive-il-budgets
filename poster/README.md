@@ -15,7 +15,7 @@ poster/
 │   ├── svg/            # Outlined vector SVGs (no missing font issues)
 │   └── png/            # 300 DPI PNGs
 ├── src/
-│   ├── tex/            # poster.tex & fig_pipeline.tex
+│   ├── tex/            # poster.tex and its TikZ diagrams (fig_*.tex)
 │   └── scripts/        # Data sync, figure plotting, table generation, asset export
 └── .build/             # Hidden intermediate build cache (aux, log, intermediate PDFs/TeX)
 ```

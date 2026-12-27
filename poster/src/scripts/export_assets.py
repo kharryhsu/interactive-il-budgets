@@ -49,8 +49,6 @@ PREAMBLE = r"""%!TEX TS-program = xelatex
 \definecolor{cSoft}{HTML}{F7F9FC}
 \definecolor{cRowTint}{HTML}{F1F5F9}
 \definecolor{cBorder}{HTML}{D6DFE9}
-% Dedicated budget-unit accent (distinct from all 5 methods)
-\definecolor{cUnit}{HTML}{5B4B8A}
 % 5 exclusive method colors
 \definecolor{cBase}{HTML}{64748B}
 \definecolor{cMoreDemos}{HTML}{1F8A70}
