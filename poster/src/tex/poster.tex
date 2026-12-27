@@ -1,0 +1,275 @@
+%!TEX TS-program = xelatex
+\RequirePackage{fix-cm}
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[10pt]{article}
+
+% ===================== PAGE GEOMETRY: EXACT A0 PORTRAIT =====================
+\usepackage[
+    paperwidth=841mm,
+    paperheight=1189mm,
+    left=20mm,
+    right=20mm,
+    top=18mm,
+    bottom=16mm
+]{geometry}
+
+% ===================== FONTS & ENCODING =====================
+\usepackage{fontspec}
+\setmainfont{Noto Sans}[
+    BoldFont = Noto Sans Bold,
+    ItalicFont = Noto Sans Italic,
+    BoldItalicFont = Noto Sans Bold Italic
+]
+\setsansfont{Noto Sans}[
+    BoldFont = Noto Sans Bold,
+    ItalicFont = Noto Sans Italic,
+    BoldItalicFont = Noto Sans Bold Italic
+]
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage[most]{tcolorbox}
+\usepackage{qrcode}
+\usepackage{enumitem}
+\usepackage{calc}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ===================== STRICT NON-OVERLAPPING COLOR SYSTEM =====================
+% Structural UI & typography
+\definecolor{cNavy}{HTML}{13294B}
+\definecolor{cSlate}{HTML}{334155}
+\definecolor{cHeaderBg}{HTML}{EEF3F9}
+\definecolor{cInk}{HTML}{111827}
+\definecolor{muted}{HTML}{526071}
+\definecolor{cSoft}{HTML}{F7F9FC}
+\definecolor{cSpotlight}{HTML}{F7FAFD}
+\definecolor{cRowTint}{HTML}{F1F5F9}
+\definecolor{cBorder}{HTML}{D6DFE9}
+% The expert in control, same as the border on the snapshots
+\definecolor{cExpert}{HTML}{B45309}
+% Method colors, used only for the methods
+\definecolor{cBase}{HTML}{64748B}
+\definecolor{cUniform}{HTML}{D48806}
+\definecolor{cDisagree}{HTML}{2B5EA7}
+\definecolor{cRisk}{HTML}{C0392B}
+
+% ===================== AUTO-GENERATED METADATA =====================
+\input{.build/tables/poster_vars.tex}
+
+% ===================== TYPOGRAPHY MACROS (SLIDE 3 SPEC) =====================
+% Poster title: 72 pt | Section titles: 48-60 pt | Body text: 34-40 pt
+\newcommand{\TitleFont}{\fontsize{72}{80}\selectfont\bfseries\addfontfeatures{LetterSpace=-1.8}}
+\newcommand{\SecFont}{\fontsize{52}{56}\selectfont\bfseries}
+\newcommand{\SubSecFont}{\fontsize{38}{44}\selectfont\bfseries}
+\newcommand{\BodyFont}{\fontsize{37}{45}\selectfont\hyphenpenalty=10000\exhyphenpenalty=10000\emergencystretch=8mm}
+\newcommand{\CompactBody}{\fontsize{30.5}{37}\selectfont}
+
+% ===================== OPEN EDITORIAL SECTION STYLES =====================
+\tcbset{
+    postersec/.style={
+        enhanced,
+        colback=white,
+        colframe=cBorder,
+        coltitle=cNavy,
+        colbacktitle=cHeaderBg,
+        borderline north={1.4mm}{0mm}{cNavy},
+        arc=2.5mm,
+        boxrule=0.55mm,
+        toptitle=3.5mm,
+        bottomtitle=3.2mm,
+        lefttitle=6mm,
+        left=6mm,
+        right=6mm,
+        top=4.5mm,
+        bottom=4.5mm,
+        fonttitle=\SecFont,
+        titlerule=0.4mm,
+        titlerule style={cBorder}
+    },
+    spotlight/.style={
+        enhanced,
+        colback=cSpotlight,
+        colframe=cNavy!45,
+        coltitle=white,
+        colbacktitle=cNavy,
+        arc=2.5mm,
+        boxrule=0.85mm,
+        toptitle=4mm,
+        bottomtitle=4mm,
+        lefttitle=6.5mm,
+        left=6mm,
+        right=6mm,
+        top=4.5mm,
+        bottom=4.5mm,
+        fonttitle=\SecFont
+    }
+}
+
+% Method names, always in their own colour
+\newcommand{\FailurePrediction}{\textcolor{cRisk}{\textbf{Failure prediction}}}
+\newcommand{\Random}{\textcolor{cUniform}{\textbf{Random}}}
+\newcommand{\Disagreement}{\textcolor{cDisagree}{\textbf{Disagreement}}}
+
+\color{cInk}
+
+\begin{document}
+
+% ==============================================================================
+% BAND 1: CLEAN ACADEMIC HEADER BANNER
+% ==============================================================================
+\begin{tcolorbox}[
+    enhanced,
+    colback=cNavy,
+    colframe=cNavy,
+    borderline south={2.0mm}{0mm}{cSlate!55!white},
+    arc=3mm,
+    boxrule=0mm,
+    left=6mm, right=6mm, top=6.5mm, bottom=7.5mm
+]
+\begin{minipage}[c]{0.104\linewidth}
+    \centering
+    \ifx\PosterLogoPath\empty
+        \begin{tcolorbox}[
+            enhanced, colback=white, colframe=white,
+            arc=2.5mm, left=1.5mm, right=1.5mm, top=4.5mm, bottom=4.5mm,
+            halign=center, width=78mm
+        ]
+            {\fontsize{44}{46}\selectfont\bfseries\color{cNavy} NTU}\\[2mm]
+            {\fontsize{31}{33}\selectfont\bfseries\color{cSlate} CSIE}\\[2.5mm]
+            {\fontsize{19}{22}\selectfont\bfseries\color{muted} RPL 115-1}
+        \end{tcolorbox}
+    \else
+        \includegraphics[width=78mm, height=78mm, keepaspectratio]{\PosterLogoPath}
+    \fi
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.778\linewidth}
+    \centering
+    {\color{white}\TitleFont \PosterTitle\par}
+    \vspace{5mm}
+    {\color{white!96}\fontsize{35}{40}\selectfont\bfseries \PosterAuthors\par}
+    \vspace{2.5mm}
+    {\color{white!82}\fontsize{27}{32}\selectfont \PosterAffiliation \quad$\bullet$\quad \PosterCourse\par}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.104\linewidth}
+    \centering
+    \begin{tcolorbox}[
+        enhanced, colback=white, colframe=white,
+        arc=2.5mm, left=2mm, right=2mm, top=2.5mm, bottom=2mm,
+        halign=center, width=78mm
+    ]
+        \qrcode[height=55mm]{\PosterQrUrl}\\[1.5mm]
+        {\fontsize{20}{23}\selectfont\bfseries\color{cNavy} \PosterQrLabel}
+    \end{tcolorbox}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{6.5mm}
+
+
+% ==============================================================================
+% BAND 2: MOTIVATION  |  STUDY DESIGN
+% ==============================================================================
+\begin{minipage}[t]{0.490\linewidth}
+\begin{tcolorbox}[postersec, title={\strut 1.\;Motivation}, height=586mm]
+    {\BodyFont
+    Behavior cloning suffers from \textbf{compounding errors}: small mistakes lead to states not seen in training.\par
+    \vspace{3mm}
+    In \textbf{interactive imitation learning (IIL)}, an expert takes over during rollouts, and the policy learns from the corrections.\par}
+
+    \vspace{10mm}
+    \newcommand{\Step}[2]{\begin{minipage}[t]{0.322\linewidth}\centering
+        \includegraphics[width=\linewidth]{assets/#1}\\[2mm]
+        {\fontsize{30}{36}\selectfont\bfseries\color{cNavy} #2\par}\end{minipage}}
+    \Step{takeover_1_act_misses.jpg}{Policy misses the grasp}\hfill
+    \Step{takeover_2_expert.jpg}{Expert takes over}\hfill
+    \Step{takeover_3_done.jpg}{Task completed}
+
+    \vspace{12mm}
+    {\BodyFont
+    Prior work fixes the expert budget in \textbf{different units}:\par}
+
+    \vspace{5mm}
+    {\fontsize{31}{38}\selectfont\renewcommand{\arraystretch}{1.22}%
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{77mm}>{\raggedright\arraybackslash}p{103mm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-180mm-4\tabcolsep\relax}@{}}
+        \toprule
+        \textbf{Budget unit} & \textbf{Cost it reflects} & \textbf{Fixed in} \\
+        \midrule
+        \textcolor{cNavy}{\textbf{Expert frames}} & Teleoperation time & HG-DAgger, IWR, Sirius, Reward-DAgger, TimelyDAgger \\
+        \textcolor{cNavy}{\textbf{Takeovers}} & Expert interruptions & Diff-DAgger \\
+        \textcolor{cNavy}{\textbf{Rollouts}} & Robot time & ThriftyDAgger (environment steps) \\
+        \bottomrule
+    \end{tabular}\par}
+
+    \vspace{13mm}
+    {\SubSecFont\color{cNavy} Example: the same three rollouts in each unit\par}
+    \vspace{4mm}
+    \input{src/tex/fig_units.tex}\par
+
+    \vspace{11mm}
+    \begin{tcolorbox}[enhanced, colback=cHeaderBg, colframe=cNavy!60, boxrule=0.6mm, arc=2mm, left=5mm, right=5mm, top=4mm, bottom=4mm]
+        {\centering\fontsize{39}{48}\selectfont\bfseries\color{cNavy}
+        Does the comparison between IIL methods\\change with the budget unit?\par}
+    \end{tcolorbox}
+\end{tcolorbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.497\linewidth}
+\begin{tcolorbox}[postersec, title={\strut 2.\;Study design}, height=586mm]
+    \input{src/tex/fig_pipeline.tex}
+
+    \vspace{9mm}
+    {\BodyFont
+    Each method collects data once with the same base policy. We cut that data to an equal budget in each unit, then retrain ACT from scratch on the base demos plus each cut.\par}
+
+    \vspace{16mm}
+    {\SubSecFont\color{cNavy} IIL methods: when does the expert take over?\par}
+    \vspace{5mm}
+    \input{src/tex/fig_methods.tex}
+
+    \vspace{18mm}
+    {\SubSecFont\color{cNavy} Task: RoboTwin 2.0 simulation benchmark\par}
+    \vspace{4mm}
+    \begin{minipage}[c]{0.50\linewidth}
+        \includegraphics[width=\linewidth]{assets/place_burger_fries.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.47\linewidth}\raggedright
+        {\fontsize{35}{42}\selectfont\bfseries\color{cNavy}\texttt{place\_burger\_fries}\par}
+        \vspace{1.5mm}
+        {\fontsize{34}{42}\selectfont Place the burger and the fries on the tray, using two arms.\par}
+    \end{minipage}
+\end{tcolorbox}
+\end{minipage}
+
+\vspace{6.5mm}
+
+% ==============================================================================
+% BAND 3: MAIN RESULT
+% ==============================================================================
+\begin{tcolorbox}[spotlight, title={\strut 3.\;Results: effect of the budget unit (\texttt{place\_burger\_fries})}]
+    \includegraphics[width=\linewidth]{.build/figures/fig_main_result.pdf}
+
+    \vspace{4mm}
+    {\raggedright\fontsize{28}{34}\selectfont\color{muted}
+    One training run per model. Error bars: 95\% intervals over 100 evaluation rollouts.\par}
+
+    \vspace{5mm}
+    \begin{tcolorbox}[enhanced, colback=cHeaderBg, colframe=cNavy!60, boxrule=0.6mm, arc=2mm, left=5mm, right=5mm, top=4mm, bottom=4mm]
+        {\BodyFont
+        \textbf{\color{cNavy}The budget unit can change which method looks better.} \Disagreement{} outperforms \Random{} at equal expert frames (70~vs.~60) but not at equal rollouts (64~vs.~71).\par}
+    \end{tcolorbox}
+\end{tcolorbox}
+
+\end{document}

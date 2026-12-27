@@ -1,0 +1,15 @@
+% The study's pipeline: one collection per method, cut to each budget
+\begin{tikzpicture}[
+    box/.style={draw=cNavy!55, fill=cHeaderBg, line width=0.6mm, rounded corners=2.5mm, minimum height=48mm,
+        text width=85.6mm, align=flush center, inner sep=1mm},
+    arr/.style={-{Stealth[length=6mm,width=5.5mm]}, line width=1.4mm, cNavy}
+]
+\newcommand{\PipeBox}[2]{{\fontsize{31}{37}\selectfont\bfseries\color{cNavy}\strut#1\par}\vspace{1.5mm}{\fontsize{24.5}{30}\selectfont\strut #2\strut\par}}
+\node[box] (a) {\PipeBox{Base policy}{ACT trained on\\50 demos}};
+\node[box, right=10mm of a] (b) {\PipeBox{Collect}{rollouts with\\expert takeovers}};
+\node[box, right=10mm of b] (c) {\PipeBox{Cut to budget}{equal frames,\\takeovers or rollouts}};
+\node[box, right=10mm of c] (d) {\PipeBox{Retrain ACT}{then evaluate on\\100 rollouts}};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\end{tikzpicture}%
