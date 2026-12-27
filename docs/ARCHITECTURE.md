@@ -187,6 +187,7 @@ Upstream code is not edited, so changes to ACT's behaviour are wrappers in `inte
 | Training (`intervention/train_act.py`) | Trains ACT with a fixed sample budget, sampling frames uniformly (so short corrections are not over-weighted) and normalising with unpadded stats from the model's own data | dataset → checkpoint |
 | Training records (`intervention/train_records.py`) | Saves with each checkpoint its loss history, training time, commits and dataset hash; training refuses to resume on other data or settings | training run → `train_log.csv`, `run.json` |
 | Frozen-list builder (`intervention/build_seed_lists.py`) | Builds the frozen seed lists with two expert checks per candidate, no policy server | candidate seeds → test and collection lists |
+| Video recorder (`intervention/record_video.py`; the camera is in `intervention/film.py`, the labels in `intervention/label_video.py`) | Films one rollout, with or without a takeover, from a sharper copy of the head camera; the policy's own view is unchanged. The label step then marks who is in control, ACT or the expert | checkpoint + seed + optional gate → labelled clip + its outcome and handover frame |
 | Analysis | Paired tests and confidence intervals, success per unit, detection curves; results into `docs/EXPERIMENTS.md` | eval results + logs → tables and figures |
 
 ## Machines
