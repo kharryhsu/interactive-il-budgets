@@ -435,8 +435,10 @@ risk gate; scoring the risk model in the simulator client; other feature layers 
 <details><summary>Details</summary>
 
 - **Deterministic, not sampled.** ACT uses $z = 0$ at test time, so disagreement comes only from the
-  time offset between chunks. STAC compares distributions of sampled chunks; for a deterministic
-  policy each is a point, so its distance reduces to this score. Call it "STAC-style temporal
+  time offset between chunks. STAC compares the distributions of sampled chunks from two
+  consecutive predictions over their whole overlap, summed over the rollout; a deterministic policy
+  has no such distribution, so we measure the spread of up to 50 predictions for one step instead.
+  The score is adapted from STAC, not a special case of it: call it "STAC-style temporal
   consistency for a deterministic chunked policy", not STAC. Sampling $z$ costs extra compute for a
   likely small difference, since ACT's KL penalty often makes the decoder nearly ignore $z$.
 - **No privileged input:** with the same information the two gates differ only in learning from
