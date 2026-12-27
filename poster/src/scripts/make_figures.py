@@ -129,7 +129,7 @@ def make_main_result(data: dict) -> None:
     cuts = task["cuts"]
     base = task["eval"]["base"]["success"]
     units = [("frames", "Expert frames"), ("takeovers", "Takeovers"), ("rollouts", "Rollouts")]
-    fig, axes = new_figure(784, 335, 3, left=0.128, right=0.93, top=0.918, bottom=0.285, wspace=0.07)
+    fig, axes = new_figure(784, 318, 3, left=0.128, right=0.93, top=0.918, bottom=0.285, wspace=0.07)
     for i, (ax, (unit, name)) in enumerate(zip(axes, units)):
         success_axis(ax, i == 0)
         ax.axhline(base, color=COLORS["base"], linestyle=(0, (5, 3)), linewidth=3.5, zorder=6)
