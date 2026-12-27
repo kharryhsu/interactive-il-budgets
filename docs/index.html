@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the Budget Unit Matter? Evaluating Interactive Imitation Learning on ACT</title>
+<meta name="description" content="Three interactive imitation learning methods on ACT, compared at equal expert frames, takeovers and rollouts.">
+<style>
+:root{--ink:#1b2430;--muted:#5b6675;--line:#dfe4ea;--soft:#f6f7f9;--link:#23508f;--uniform:#d48806;--disagreement:#2b5ea7;--risk:#c0392b;--demo_clean:#64748b;--moredemos:#1f8a70}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;color:var(--ink);background:#fff;font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+header,main>*{max-width:720px;margin-inline:auto}
+main>.wide{max-width:1080px}
+header,main{padding-inline:20px}
+header{max-width:1000px;padding-top:64px;text-align:center}
+h1{margin:0;font-size:clamp(34px,6vw,54px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin:12px 0 0;font-size:clamp(19px,2.6vw,24px);line-height:1.35;color:var(--muted);text-wrap:balance}
+.names{margin:28px 0 0;font-size:19px;line-height:1.5}
+.names span{white-space:nowrap}
+.place{margin:4px 0 0;color:var(--muted);font-size:16px}
+.links{display:flex;justify-content:center;gap:12px;margin:24px 0 0}
+.links a{padding:9px 24px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.links a:hover{background:var(--link)}
+nav{position:sticky;top:0;z-index:2;margin-top:44px;background:#fffffff2;border-block:1px solid var(--line)}
+nav div{display:flex;justify-content:safe center;gap:4px 28px;overflow-x:auto;padding:0 20px}
+nav a{padding:11px 0;color:var(--muted);font-size:15px;white-space:nowrap;text-decoration:none}nav a:hover{color:var(--ink)}
+.abstract{margin-top:44px;font-size:20px;line-height:1.6}
+h2{margin-top:84px;margin-bottom:12px;font-size:34px;line-height:1.2;letter-spacing:-.01em}
+h3{margin-top:48px;margin-bottom:8px;font-size:23px;line-height:1.3}
+p{margin-block:0 16px}
+a{color:var(--link)}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dot::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.4em;border-radius:50%;background:var(--c)}
+.uniform{--c:var(--uniform)}.disagreement{--c:var(--disagreement)}.risk{--c:var(--risk)}.demo_clean{--c:var(--demo_clean)}.moredemos{--c:var(--moredemos)}
+figure{margin:0}img,video{display:block;width:100%;border-radius:8px;background:var(--soft)}
+video{aspect-ratio:4/3}
+figcaption{margin-top:8px;font-size:16px;line-height:1.45}
+.three,.two{display:grid;gap:28px 24px;margin-block:24px 0}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two,main>.two{max-width:880px;margin-inline:auto}
+.clip b{display:block;margin-bottom:8px;font-size:19px}
+.time{position:relative;height:8px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#13294b var(--at),#b45309 var(--at));width:var(--len)}
+.time i{position:absolute;top:-4px;left:0;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);outline:2px solid #fff}
+.frame{position:relative}.frame video{cursor:pointer}
+.tools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.tools button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#1b2430b8;color:#fff;cursor:pointer}
+.tools button:hover{background:#1b2430}.tools svg{width:22px;height:22px;fill:currentColor}
+/* Touch screens have no hover, so the buttons stay visible there. */
+@media(hover:hover){.tools{opacity:0;transition:opacity .15s}.frame:hover .tools,.tools:has(:focus-visible){opacity:1}}
+video:fullscreen{aspect-ratio:auto;height:100%;border-radius:0;background:#000}
+:focus-visible{outline:3px solid #8aa8d6;outline-offset:2px}
+details{margin-block:14px;padding:0 18px;border:1px solid var(--line);border-radius:8px;font-size:16px;line-height:1.55}
+summary{margin:0 -18px;padding:11px 18px;font-weight:600;cursor:pointer}
+details[open] summary{margin-bottom:6px}
+math{font-size:1.15em}math[display=block]{margin-block:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+th,td{padding:9px 14px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr>:last-child{padding-right:0}thead th{color:var(--muted);font-weight:600}tbody th{font-weight:600}
+td small{color:var(--muted);font-size:14px;white-space:nowrap}
+ol.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding:0;margin-block:24px 28px;list-style:none;counter-reset:s}
+.steps li{padding-top:14px;border-top:3px solid var(--ink);font-size:16px;line-height:1.5;counter-increment:s}
+.steps b{display:block;font-size:18px}.steps b::before{content:counter(s) ". "}
+.panel h4{margin:0 0 6px;font-size:18px}.panel svg{display:block;width:100%;height:auto;font-family:inherit}
+.panel table{margin-top:10px;font-size:14px}.panel td,.panel th{padding:5px 8px 5px 0}.panel :is(td,th):not(:first-child){text-align:right}
+.panel .fixed{font-weight:700;color:var(--ink)}.panel td{color:var(--muted)}.panel tbody th{font-weight:400}
+.note{color:var(--muted);font-size:15px;line-height:1.5}
+.finding{font-size:21px;line-height:1.5;font-weight:600}
+li{margin-bottom:10px}
+.refs{font-size:16px;line-height:1.5}
+footer{height:80px}
+@media(max-width:760px){body{font-size:17px}header{padding-top:40px}.three,.two{grid-template-columns:1fr}ol.steps{grid-template-columns:1fr;gap:16px}nav div{justify-content:flex-start}h2{margin-top:64px;font-size:29px}.abstract{font-size:18px}}
+@media print{nav,.tools{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Does the Budget Unit Matter?</h1>
+<p class="sub">Evaluating Interactive Imitation Learning on ACT</p>
+<p class="names"><span>Ratchanon Hsu</span>, <span>Yu-An Li</span>, <span>Wen-Yen Chien</span>, <span>Jr-Shang Wang</span></p>
+<p class="place">Dept. of CSIE, National Taiwan University<br>115-1 Robot Perception and Learning, Group 16</p>
+<div class="links"><a href="https://github.com/kharryhsu/interactive-il-budgets">Code</a><a href="RPL_group16.pdf">Poster</a></div>
+</header>
+<nav aria-label="Sections"><div><a href="#introduction">Introduction</a><a href="#method">Method</a><a href="#setup">Experiment setup</a><a href="#results">Results</a><a href="#limitations">Limitations</a></div></nav>
+<main>
+<p class="abstract">In interactive imitation learning, an expert takes over when a robot policy struggles, and the policy is retrained on the corrections. Methods differ in when they call the expert. Papers compare them under a fixed expert budget, but count that budget in different units. We compare three methods on the same policy under three units and find that the unit can change which method looks better: <b>Disagreement outperforms Random at equal expert frames (70% vs. 60% success) but not at equal rollouts (64% vs. 71%).</b></p>
+
+<h2 id="introduction">Introduction</h2>
+<p>Behavior cloning trains a robot policy to copy expert demonstrations. ACT, the policy we study, works this way: it looks at the camera images and predicts the next 50 actions. The weakness is <b>compounding errors</b>. A small mistake puts the robot in a state the demonstrations never showed, where the next mistake is more likely.</p>
+<p><b>Interactive imitation learning (IIL)</b> collects data in exactly those states. The policy runs, an expert takes over partway through and finishes the task, and the policy is retrained with the expert's actions added.</p>
+<div class="three photos wide">
+<figure><img src="media/intro_miss.jpg" alt="The gripper hovers empty over the tray; the burger is still on the table"><figcaption>The policy misses the burger and moves an empty gripper to the tray.</figcaption></figure>
+<figure><img src="media/intro_expert.jpg" alt="The gripper carries the burger to the tray"><figcaption>The expert takes over and brings the burger to the tray.</figcaption></figure>
+<figure><img src="media/intro_done.jpg" alt="Burger and fries are both on the tray"><figcaption>The expert adds the fries and completes the task.</figcaption></figure>
+</div>
+<h3>The budget problem</h3>
+<p>Expert help is expensive, so IIL methods are compared under the same expert budget. But prior work does not agree on what to count:</p>
+<div class="scroll"><table>
+<thead><tr><th>Budget unit</th><th>Cost it reflects</th><th>Fixed in</th></tr></thead>
+<tbody>
+<tr><th scope="row">Expert frames</th><td>Teleoperation time</td><td>HG-DAgger, IWR, Sirius, Reward-DAgger, TimelyDAgger</td></tr>
+<tr><th scope="row">Takeovers</th><td>Expert interruptions</td><td>Diff-DAgger</td></tr>
+<tr><th scope="row">Rollouts</th><td>Robot time</td><td>ThriftyDAgger (as environment steps)</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px">These units are not interchangeable. A <b>rollout</b> is one attempt at the task, a <b>takeover</b> is one time the expert steps in, and an <b>expert frame</b> is one recorded time step of expert control. In our data, 45 rollouts cost 7,037 expert frames with one method and 3,439 with another. Two methods that look equally expensive in one unit can differ a lot in another.</p>
+<p>So the choice of unit could affect which method comes out ahead. We test this directly: <b>does the comparison between IIL methods change with the budget unit?</b> We run three methods on the same policy and compare them three times, each time holding a different unit equal.</p>
+
+<h2 id="method">Method</h2>
+<p>We compare three IIL methods that differ only in <b>when the expert takes over</b>. After a takeover, the expert always finishes the episode. All three start from the same <b>base policy</b>, ACT trained on 50 demonstrations. The clips below also start from the same scene.</p>
+<section class="group wide" id="demo-takeovers">
+<div class="three">
+<figure class="clip"><b class="dot uniform">Random</b><video src="media/takeover_uniform.mp4" poster="media/takeover_uniform.jpg" muted playsinline preload="auto"></video><div class="time" style="--at:36.1%;--len:97.4%"><i></i></div><figcaption>The expert takes over at a random step (here, step 133).</figcaption></figure>
+<figure class="clip"><b class="dot disagreement">Disagreement</b><video src="media/takeover_disagreement.mp4" poster="media/takeover_disagreement.jpg" muted playsinline preload="auto"></video><div class="time" style="--at:44.9%;--len:100.0%"><i></i></div><figcaption>The expert takes over when the policy keeps changing its plan (step 170).</figcaption></figure>
+<figure class="clip"><b class="dot risk">Failure prediction</b><video src="media/takeover_risk.mp4" poster="media/takeover_risk.jpg" muted playsinline preload="auto"></video><div class="time" style="--at:23.5%;--len:89.2%"><i></i></div><figcaption>The expert takes over when a classifier predicts failure (step 79).</figcaption></figure>
+</div>
+</section>
+<p class="note" style="margin-top:16px;text-align:center">Blue: the policy is in control. Orange: the expert is in control.</p>
+
+<h3 class="dot uniform">Random</h3>
+<p>The baseline. In every rollout, the takeover step is drawn at random between the start and the median length of a rollout. It shows what corrections are worth when nobody chooses the moment.</p>
+
+<h3 class="dot disagreement">Disagreement</h3>
+<p>ACT predicts a new sequence of 50 actions at every step, so up to 50 predictions exist for the same moment. When they agree, the policy is following a steady plan. When they spread apart, it keeps changing its mind. The expert takes over once this spread stays high for several steps in a row. No extra training is needed. The idea is adapted from STAC.</p>
+<details><summary>How the score is computed</summary>
+<p>At step <i>t</i>, let <i>a<sub>i</sub></i> be the predictions made for this step and <i>ā<sub>t</sub></i> the action ACT executes, which is their weighted average. The score is their weighted spread:</p>
+<math display="block"><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo>‖</mo><mfrac><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>a</mi><mo>¯</mo></mover><mi>t</mi></msub></mrow><mi>σ</mi></mfrac><mo>‖</mo></mrow><mn>2</mn></msup></math>
+<p>The weights <i>w<sub>i</sub></i> are the ones ACT uses to blend its predictions, and <i>σ</i> is the standard deviation of each joint's actions in the training data. The expert takes over when <i>s<sub>t</sub></i> stays above <i>θ</i> for <i>K</i> steps in a row.</p>
+<div class="scroll"><table><thead><tr><th>Task</th><th>θ</th><th>K</th><th>Failures caught</th><th>False alarms</th></tr></thead><tbody>
+<tr><td><code>place_burger_fries</code></td><td>0.52</td><td>20</td><td>98%</td><td>12%</td></tr>
+<tr><td><code>click_bell</code></td><td>1.05</td><td>20</td><td>94%</td><td>1%</td></tr></tbody></table></div>
+<p class="note" style="margin-top:8px">Measured on the 100 rollouts used to choose θ and K.</p>
+</details>
+
+<h3 class="dot risk">Failure prediction</h3>
+<p>We ran the base policy 100 times and labeled each rollout as a success or a failure. A small classifier learned to tell the two apart from what ACT computes internally at each step. The expert takes over once the predicted chance of failure stays high. The idea is adapted from SAFE.</p>
+<details><summary>How the classifier works</summary>
+<math display="block"><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mi>MLP</mi><mo>(</mo><msub><mi>h</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></math>
+<p><i>h<sub>t</sub></i> is the last feature layer of ACT's decoder, averaged over the 50 predicted actions (512 numbers), <i>t</i> is the time step, and <i>s<sub>t</sub></i> is the disagreement score. The network has one hidden layer of 64 units. Every step is labeled with the outcome of its rollout, and failures and successes get equal total weight. The expert takes over when <i>p<sub>t</sub></i> stays above <i>θ</i> for <i>K</i> steps in a row.</p>
+<div class="scroll"><table><thead><tr><th>Task</th><th>θ</th><th>K</th><th>Failures caught</th><th>False alarms</th></tr></thead><tbody>
+<tr><td><code>place_burger_fries</code></td><td>0.81</td><td>2</td><td>98%</td><td>2%</td></tr>
+<tr><td><code>click_bell</code></td><td>0.51</td><td>19</td><td>97%</td><td>4%</td></tr></tbody></table></div>
+<p class="note" style="margin-top:8px">Measured on the 100 rollouts used to choose θ and K.</p>
+</details>
+
+<h3>Choosing the thresholds</h3>
+<p>Both methods use the same rule. We recorded another 100 rollouts of the base policy without expert takeovers, tried every threshold on them, and kept the one that best separates failures from successes.</p>
+
+<h2 id="setup">Experiment setup</h2>
+<h3 style="margin-top:20px">Tasks and expert</h3>
+<p>We use two tasks from the RoboTwin 2.0 simulation benchmark.</p>
+<div class="two wide">
+<figure><img src="media/place_burger_fries.jpg" alt="A burger and fries on either side of a tray"><figcaption><code>place_burger_fries</code><br>Place the burger and the fries on the tray. Long, two arms. Our main task.</figcaption></figure>
+<figure><img src="media/click_bell.jpg" alt="A gripper above a bell"><figcaption><code>click_bell</code><br>Press the bell. Short, one arm.</figcaption></figure>
+</div>
+<p style="margin-top:24px">The expert is a scripted motion planner. We rewrote it to continue from wherever the policy left the robot: it checks which parts of the task are already done and completes the rest.</p>
+<h3>Pipeline</h3>
+<ol class="steps wide">
+<li><b>Base policy</b>Train ACT on 50 demonstrations of the task.</li>
+<li><b>Prepare methods</b>Run the base policy without expert takeovers: 100 rollouts to train the failure classifier, and 100 to set the thresholds.</li>
+<li><b>Collect</b>Run the base policy with each method on the same list of scenes, and record every takeover.</li>
+<li><b>Cut to budget</b>Keep each method's data up to the same number of frames, takeovers or rollouts.</li>
+<li><b>Retrain and test</b>Train ACT from scratch on the demonstrations plus each cut. Test on 100 new scenes.</li>
+</ol>
+<h3>One collection, three budgets</h3>
+<p>Each method collects data only once. To apply a budget, we read its log from the start and stop when the budget is used up. For Failure prediction on <code>place_burger_fries</code>, that gives:</p>
+<div class="scroll"><table>
+<thead><tr><th>Budget</th><th>Expert frames</th><th>Takeovers</th><th>Rollouts</th></tr></thead>
+<tbody>
+<tr><th scope="row">Equal expert frames</th><td><b>4,818</b></td><td>23</td><td>55</td></tr>
+<tr><th scope="row">Equal takeovers</th><td>6,089</td><td><b>28</b></td><td>64</td></tr>
+<tr><th scope="row">Equal rollouts</th><td>4,264</td><td>20</td><td><b>45</b></td></tr>
+</tbody></table></div>
+<p style="margin-top:16px">The frame budget equals 20 demonstrations. The other two are set so that the average method gets about the same number of frames under every unit. If the expert fails to finish a task, the attempt still counts toward the budget, but we don't train on it.</p>
+<h3>Testing</h3>
+<p>Every policy is tested on the same 100 scenes, without expert takeovers. We also train a policy on <b>additional demonstrations</b> with the same number of expert frames, to see whether corrections are worth more than simply collecting more demonstrations.</p>
+<details><summary>Training details</summary>
+<p>Every policy, including the base policy, uses the same recipe: ACT with a ResNet-18 backbone and three cameras (head and both wrists), action chunks of 50, temporal ensembling, AdamW with learning rate 1e-5, batch size 16, and 18,750 steps. Only the expert's frames from a rollout are added, not the policy's own. Every frame is equally likely to be sampled. We test the final checkpoint.</p>
+</details>
+
+<h2 id="results">Results</h2>
+<h3 style="margin-top:20px">Effect of the budget unit</h3>
+<p>Success rate on <code>place_burger_fries</code>, out of 100 test scenes. In each panel, one unit is held equal across the methods (bold), and the other two are free to differ.</p>
+<div class="three wide">
+<div class="panel"><h4>Equal expert frames</h4><svg viewBox="0 0 330 126" role="img" aria-label="Random 60, Disagreement 70, Failure prediction 71"><line x1="124.0" x2="124.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="124.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">0</text><line x1="210.0" x2="210.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="210.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">50</text><line x1="296.0" x2="296.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="296.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">100</text><g><title>Random: 60 of 100 (95% interval 50 to 69)</title><rect x="0" y="0" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="22" font-size="13.5" fill="#1b2430" text-anchor="end">Random</text><path d="M124 6h99.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-99.2z" fill="var(--uniform)"/><text x="133" y="22.5" font-size="15" font-weight="700" fill="#fff">60</text><path d="M210.3 17H242.8M210.3 13v8M242.8 13v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Disagreement: 70 of 100 (95% interval 60 to 78)</title><rect x="0" y="34" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="56" font-size="13.5" fill="#1b2430" text-anchor="end">Disagreement</text><path d="M124 40h116.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-116.4z" fill="var(--disagreement)"/><text x="133" y="56.5" font-size="15" font-weight="700" fill="#fff">70</text><path d="M227.9 51H258.3M227.9 47v8M258.3 47v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Failure prediction: 71 of 100 (95% interval 61 to 79)</title><rect x="0" y="68" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="90" font-size="13.5" fill="#1b2430" text-anchor="end">Failure prediction</text><path d="M124 74h118.1a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-118.1z" fill="var(--risk)"/><text x="133" y="90.5" font-size="15" font-weight="700" fill="#fff">71</text><path d="M229.7 85H259.9M229.7 81v8M259.9 81v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><line x1="218.6" x2="218.6" y1="0" y2="106" stroke="#1b2430" stroke-width="1.5" stroke-dasharray="5 4"/></svg><table><thead><tr><th>Used</th><th>Frames</th><th>Takeovers</th><th>Rollouts</th></tr></thead><tbody><tr><th scope="row">Random</th><td class=fixed>4,818</td><td>31</td><td>32</td></tr><tr><th scope="row">Disagreement</th><td class=fixed>4,818</td><td>30</td><td>60</td></tr><tr><th scope="row">Failure prediction</th><td class=fixed>4,818</td><td>23</td><td>55</td></tr></tbody></table></div>
+<div class="panel"><h4>Equal takeovers</h4><svg viewBox="0 0 330 126" role="img" aria-label="Random 70, Disagreement 70, Failure prediction 77"><line x1="124.0" x2="124.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="124.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">0</text><line x1="210.0" x2="210.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="210.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">50</text><line x1="296.0" x2="296.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="296.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">100</text><g><title>Random: 70 of 100 (95% interval 60 to 78)</title><rect x="0" y="0" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="22" font-size="13.5" fill="#1b2430" text-anchor="end">Random</text><path d="M124 6h116.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-116.4z" fill="var(--uniform)"/><text x="133" y="22.5" font-size="15" font-weight="700" fill="#fff">70</text><path d="M227.9 17H258.3M227.9 13v8M258.3 13v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Disagreement: 70 of 100 (95% interval 60 to 78)</title><rect x="0" y="34" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="56" font-size="13.5" fill="#1b2430" text-anchor="end">Disagreement</text><path d="M124 40h116.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-116.4z" fill="var(--disagreement)"/><text x="133" y="56.5" font-size="15" font-weight="700" fill="#fff">70</text><path d="M227.9 51H258.3M227.9 47v8M258.3 47v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Failure prediction: 77 of 100 (95% interval 68 to 84)</title><rect x="0" y="68" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="90" font-size="13.5" fill="#1b2430" text-anchor="end">Failure prediction</text><path d="M124 74h128.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-128.4z" fill="var(--risk)"/><text x="133" y="90.5" font-size="15" font-weight="700" fill="#fff">77</text><path d="M240.7 85H268.7M240.7 81v8M268.7 81v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><line x1="218.6" x2="218.6" y1="0" y2="106" stroke="#1b2430" stroke-width="1.5" stroke-dasharray="5 4"/></svg><table><thead><tr><th>Used</th><th>Frames</th><th>Takeovers</th><th>Rollouts</th></tr></thead><tbody><tr><th scope="row">Random</th><td>4,322</td><td class=fixed>28</td><td>29</td></tr><tr><th scope="row">Disagreement</th><td>4,581</td><td class=fixed>28</td><td>58</td></tr><tr><th scope="row">Failure prediction</th><td>6,089</td><td class=fixed>28</td><td>64</td></tr></tbody></table></div>
+<div class="panel"><h4>Equal rollouts</h4><svg viewBox="0 0 330 126" role="img" aria-label="Random 71, Disagreement 64, Failure prediction 73"><line x1="124.0" x2="124.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="124.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">0</text><line x1="210.0" x2="210.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="210.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">50</text><line x1="296.0" x2="296.0" y1="0" y2="106" stroke="#dfe4ea"/><text x="296.0" y="121" font-size="12" fill="#5b6675" text-anchor="middle">100</text><g><title>Random: 71 of 100 (95% interval 61 to 79)</title><rect x="0" y="0" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="22" font-size="13.5" fill="#1b2430" text-anchor="end">Random</text><path d="M124 6h118.1a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-118.1z" fill="var(--uniform)"/><text x="133" y="22.5" font-size="15" font-weight="700" fill="#fff">71</text><path d="M229.7 17H259.9M229.7 13v8M259.9 13v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Disagreement: 64 of 100 (95% interval 54 to 73)</title><rect x="0" y="34" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="56" font-size="13.5" fill="#1b2430" text-anchor="end">Disagreement</text><path d="M124 40h106.1a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-106.1z" fill="var(--disagreement)"/><text x="133" y="56.5" font-size="15" font-weight="700" fill="#fff">64</text><path d="M217.3 51H249.1M217.3 47v8M249.1 47v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Failure prediction: 73 of 100 (95% interval 64 to 81)</title><rect x="0" y="68" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="90" font-size="13.5" fill="#1b2430" text-anchor="end">Failure prediction</text><path d="M124 74h121.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-121.6z" fill="var(--risk)"/><text x="133" y="90.5" font-size="15" font-weight="700" fill="#fff">73</text><path d="M233.3 85H262.9M233.3 81v8M262.9 81v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><line x1="218.6" x2="218.6" y1="0" y2="106" stroke="#1b2430" stroke-width="1.5" stroke-dasharray="5 4"/></svg><table><thead><tr><th>Used</th><th>Frames</th><th>Takeovers</th><th>Rollouts</th></tr></thead><tbody><tr><th scope="row">Random</th><td>7,037</td><td>44</td><td class=fixed>45</td></tr><tr><th scope="row">Disagreement</th><td>3,439</td><td>21</td><td class=fixed>45</td></tr><tr><th scope="row">Failure prediction</th><td>4,264</td><td>20</td><td class=fixed>45</td></tr></tbody></table></div>
+</div>
+<p class="note" style="margin-top:16px">Lines on the bars: 95% confidence intervals over the 100 test scenes. Dashed line: the base policy before any corrections (55).</p>
+<p class="finding">The budget unit can change which method looks better. Disagreement is 10 points ahead of Random at equal expert frames, level at equal takeovers, and 7 points behind at equal rollouts.</p>
+<p>That is a swing of 17 points between frames and rollouts (95% interval: 5 to 30). Failure prediction has the highest success rate under every unit, but most of its leads over the other two are too small to be certain.</p>
+<details><summary>How certain are these gaps?</summary>
+<p>Gaps in percentage points, with 95% paired bootstrap intervals over the test scenes. Bold: the interval excludes zero.</p>
+<div class="scroll"><table style="min-width:640px">
+<thead><tr><th>Gap</th><th>Frames</th><th>Takeovers</th><th>Rollouts</th><th>Frames − rollouts</th></tr></thead>
+<tbody><tr><th scope="row">Disagreement − Random</th><td>+10 <small>(0 to +20)</small></td><td>0 <small>(−8 to +8)</small></td><td>−7 <small>(−15 to +1)</small></td><td><b>+17 <small>(+5 to +30)</small></b></td></tr><tr><th scope="row">Failure prediction − Random</th><td><b>+11 <small>(+1 to +21)</small></b></td><td>+7 <small>(−2 to +16)</small></td><td>+2 <small>(−10 to +14)</small></td><td>+9 <small>(−7 to +25)</small></td></tr><tr><th scope="row">Failure prediction − Disagreement</th><td>+1 <small>(−8 to +11)</small></td><td>+7 <small>(−2 to +16)</small></td><td>+9 <small>(−1 to +20)</small></td><td>−8 <small>(−22 to +6)</small></td></tr></tbody></table></div>
+<p style="margin-top:12px">We checked nine changes: three pairs of methods across three pairs of units. Only Disagreement − Random between frames and rollouts has an interval that excludes zero (p = 0.008). Corrected for all nine checks, p is about 0.07, so this is evidence rather than proof.</p>
+</details>
+
+<h3>What retraining changes</h3>
+<p>The same test scene before and after retraining with <b>Failure prediction</b>'s corrections (equal expert frames).</p>
+<section class="group wide" id="demo-burger">
+<div class="two">
+<figure class="clip"><b class="dot demo_clean">Base policy</b><video src="media/burger_before.mp4" poster="media/burger_before.jpg" muted playsinline preload="auto"></video><figcaption>Leaves the burger (here in a box) behind. Overall: 55 of 100 scenes.</figcaption></figure>
+<figure class="clip"><b class="dot risk">Retrained with Failure prediction</b><video src="media/burger_after.mp4" poster="media/burger_after.jpg" muted playsinline preload="auto"></video><figcaption>Places both items on the tray. Overall: 71 of 100 scenes.</figcaption></figure>
+</div>
+</section>
+
+<h3>Takeovers vs. additional demonstrations</h3>
+<p>Success rate at equal expert frames, on both tasks.</p>
+<div class="two wide">
+<div class="panel"><h4><code>click_bell</code> (1,542 frames)</h4><svg viewBox="0 0 330 194" role="img" aria-label="Base policy 71, Additional demos 95, Random 84, Disagreement 90, Failure prediction 99"><line x1="124.0" x2="124.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="124.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">0</text><line x1="210.0" x2="210.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="210.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">50</text><line x1="296.0" x2="296.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="296.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">100</text><g><title>Base policy: 71 of 100 (95% interval 61 to 79)</title><rect x="0" y="0" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="22" font-size="13.5" fill="#1b2430" text-anchor="end">Base policy</text><path d="M124 6h118.1a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-118.1z" fill="var(--demo_clean)"/><text x="133" y="22.5" font-size="15" font-weight="700" fill="#fff">71</text><path d="M229.7 17H259.9M229.7 13v8M259.9 13v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Additional demos: 95 of 100 (95% interval 89 to 98)</title><rect x="0" y="34" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="56" font-size="13.5" fill="#1b2430" text-anchor="end">Additional demos</text><path d="M124 40h159.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-159.4z" fill="var(--moredemos)"/><text x="133" y="56.5" font-size="15" font-weight="700" fill="#fff">95</text><path d="M276.8 51H292.3M276.8 47v8M292.3 47v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Random: 84 of 100 (95% interval 76 to 90)</title><rect x="0" y="68" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="90" font-size="13.5" fill="#1b2430" text-anchor="end">Random</text><path d="M124 74h140.5a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-140.5z" fill="var(--uniform)"/><text x="133" y="90.5" font-size="15" font-weight="700" fill="#fff">84</text><path d="M254.0 85H278.6M254.0 81v8M278.6 81v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Disagreement: 90 of 100 (95% interval 83 to 94)</title><rect x="0" y="102" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="124" font-size="13.5" fill="#1b2430" text-anchor="end">Disagreement</text><path d="M124 108h150.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-150.8z" fill="var(--disagreement)"/><text x="133" y="124.5" font-size="15" font-weight="700" fill="#fff">90</text><path d="M266.0 119H286.5M266.0 115v8M286.5 115v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Failure prediction: 99 of 100 (95% interval 95 to 100)</title><rect x="0" y="136" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="158" font-size="13.5" fill="#1b2430" text-anchor="end">Failure prediction</text><path d="M124 142h166.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-166.3z" fill="var(--risk)"/><text x="133" y="158.5" font-size="15" font-weight="700" fill="#fff">99</text><path d="M286.6 153H295.7M286.6 149v8M295.7 149v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g></svg></div><div class="panel"><h4><code>place_burger_fries</code> (4,818 frames)</h4><svg viewBox="0 0 330 194" role="img" aria-label="Base policy 55, Additional demos 65, Random 60, Disagreement 70, Failure prediction 71"><line x1="124.0" x2="124.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="124.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">0</text><line x1="210.0" x2="210.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="210.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">50</text><line x1="296.0" x2="296.0" y1="0" y2="174" stroke="#dfe4ea"/><text x="296.0" y="189" font-size="12" fill="#5b6675" text-anchor="middle">100</text><g><title>Base policy: 55 of 100 (95% interval 45 to 64)</title><rect x="0" y="0" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="22" font-size="13.5" fill="#1b2430" text-anchor="end">Base policy</text><path d="M124 6h90.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-90.6z" fill="var(--demo_clean)"/><text x="133" y="22.5" font-size="15" font-weight="700" fill="#fff">55</text><path d="M201.8 17H234.7M201.8 13v8M234.7 13v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Additional demos: 65 of 100 (95% interval 55 to 74)</title><rect x="0" y="34" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="56" font-size="13.5" fill="#1b2430" text-anchor="end">Additional demos</text><path d="M124 40h107.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-107.8z" fill="var(--moredemos)"/><text x="133" y="56.5" font-size="15" font-weight="700" fill="#fff">65</text><path d="M219.0 51H250.7M219.0 47v8M250.7 47v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Random: 60 of 100 (95% interval 50 to 69)</title><rect x="0" y="68" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="90" font-size="13.5" fill="#1b2430" text-anchor="end">Random</text><path d="M124 74h99.2a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-99.2z" fill="var(--uniform)"/><text x="133" y="90.5" font-size="15" font-weight="700" fill="#fff">60</text><path d="M210.3 85H242.8M210.3 81v8M242.8 81v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Disagreement: 70 of 100 (95% interval 60 to 78)</title><rect x="0" y="102" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="124" font-size="13.5" fill="#1b2430" text-anchor="end">Disagreement</text><path d="M124 108h116.4a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-116.4z" fill="var(--disagreement)"/><text x="133" y="124.5" font-size="15" font-weight="700" fill="#fff">70</text><path d="M227.9 119H258.3M227.9 115v8M258.3 115v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g><g><title>Failure prediction: 71 of 100 (95% interval 61 to 79)</title><rect x="0" y="136" width="330" height="34" fill="none" pointer-events="all"/><text x="116" y="158" font-size="13.5" fill="#1b2430" text-anchor="end">Failure prediction</text><path d="M124 142h118.1a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-118.1z" fill="var(--risk)"/><text x="133" y="158.5" font-size="15" font-weight="700" fill="#fff">71</text><path d="M229.7 153H259.9M229.7 149v8M259.9 149v8" stroke="#1b2430" stroke-width="1.5" fill="none"/></g></svg></div>
+</div>
+<p style="margin-top:20px">Corrections are not automatically better than demonstrations. On <code>click_bell</code>, additional demonstrations (95) beat Random takeovers (84), and only Failure prediction (99) scores higher. On <code>place_burger_fries</code>, the differences from additional demonstrations are within the noise.</p>
+<section class="group wide" id="demo-bell">
+<div class="two">
+<figure class="clip"><b class="dot demo_clean">Base policy</b><video src="media/bell_before.mp4" poster="media/bell_before.jpg" muted playsinline preload="auto"></video><figcaption>Stops above the bell. Overall: 71 of 100 scenes.</figcaption></figure>
+<figure class="clip"><b class="dot risk">Retrained with Failure prediction</b><video src="media/bell_after.mp4" poster="media/bell_after.jpg" muted playsinline preload="auto"></video><figcaption>Presses the bell. Overall: 99 of 100 scenes.</figcaption></figure>
+</div>
+</section>
+
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li><b>One training run per policy.</b> Our intervals cover the choice of test scenes, not the variation from collecting data or training again.</li>
+<li><b>One task with all three units.</b> On <code>click_bell</code>, we compared the methods at equal expert frames only.</li>
+<li><b>No explanation yet.</b> We show that the comparison can change with the unit, but have not analyzed why.</li>
+<li><b>Simulation with a scripted expert.</b> A human expert on a real robot may take over and recover differently.</li>
+<li><b>Tuning is not in the budget.</b> Choosing the thresholds took 100 extra rollouts, and training the failure classifier another 100.</li>
+</ul>
+<details><summary>Smaller things to know</summary>
+<ul>
+<li>Our scripted expert sometimes missed a grasp without noticing. We fixed it, redid the ten affected takeovers and retrained the affected policy: Failure prediction at equal frames went from 73 to 71.</li>
+<li>Disagreement skipped four collection scenes on <code>place_burger_fries</code> because of rendering errors and used later ones instead.</li>
+<li>Running a test scene again on a different computer can change its outcome.</li>
+</ul></details>
+
+<h2 id="references">References</h2>
+<ul class="refs">
+<li>Policy and benchmark: <a href="https://arxiv.org/abs/2304.13705">ACT</a>, <a href="https://arxiv.org/abs/2506.18088">RoboTwin 2.0</a></li>
+<li>Takeover signals: <a href="https://arxiv.org/abs/2410.04640">STAC (Sentinel)</a>, <a href="https://arxiv.org/abs/2506.09937">SAFE</a></li>
+<li>Interactive imitation learning: <a href="https://arxiv.org/abs/1810.02890">HG-DAgger</a>, <a href="https://arxiv.org/abs/2012.06733">IWR</a>, <a href="https://arxiv.org/abs/2211.08416">Sirius</a>, <a href="https://arxiv.org/abs/2109.08273">ThriftyDAgger</a>, <a href="https://arxiv.org/abs/2410.14868">Diff-DAgger</a>, <a href="https://arxiv.org/abs/2610.04054">Reward-DAgger</a>, <a href="https://arxiv.org/abs/2609.33157">TimelyDAgger</a></li>
+</ul>
+</main>
+<footer></footer>
+<script>
+// The clips of a group start together, hold their last frame until the longest one ends, then repeat together.
+// A clip the visitor pauses sits out until they resume it; the others go on.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ICON = { pause: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", play: "M8 5l11 7-11 7z", full: "M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM4 15h2v3h3v2H4zM18 15h2v5h-5v-2h3z" };
+for (const group of document.querySelectorAll(".group")) {
+  const clips = [...group.querySelectorAll("video")].map(video => ({ video, held: still }));
+  let visible = false, timer;
+  const run = c => c.video.play().catch(e => { if (e.name === "NotAllowedError") hold(c, true); });
+  const active = () => clips.filter(c => !c.held);
+  const repeat = () => { clearTimeout(timer); active().forEach(c => { c.video.currentTime = 0; run(c); }); };
+  const repeatWhenDone = () => { clearTimeout(timer); if (visible && active().length && active().every(c => c.video.ended)) timer = setTimeout(repeat, 2000); };
+  function hold(c, value) {
+    c.held = value; c.icon.setAttribute("d", value ? ICON.play : ICON.pause);
+    c.button.setAttribute("aria-label", value ? "Play this clip" : "Pause this clip");
+    if (value) { c.video.pause(); repeatWhenDone(); } else { clearTimeout(timer); run(c); }
+  }
+  for (const c of clips) {
+    const v = c.video, frame = document.createElement("div"), tools = document.createElement("div");
+    frame.className = "frame"; tools.className = "tools"; v.replaceWith(frame); frame.append(v, tools);
+    const button = (icon, label, click) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = click;
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`; tools.append(b); return b;
+    };
+    c.button = button(c.held ? ICON.play : ICON.pause, c.held ? "Play this clip" : "Pause this clip", () => hold(c, !c.held));
+    c.icon = c.button.querySelector("path");
+    if (v.requestFullscreen || v.webkitEnterFullscreen)
+      button(ICON.full, "Show this clip full screen", () => v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen());
+    // Full screen has the browser's own controls; keep our state in step with them.
+    v.addEventListener("fullscreenchange", () => { v.controls = document.fullscreenElement === v; });
+    v.addEventListener("webkitendfullscreen", () => { if (!c.held) run(c); }); // iPhones pause a clip on leaving full screen
+    v.addEventListener("pause", () => { if (v.controls && !v.ended && !c.held) hold(c, true); });
+    v.addEventListener("play", () => { if (v.controls && c.held) hold(c, false); });
+    v.addEventListener("click", () => { if (!v.controls) hold(c, !c.held); });
+    v.addEventListener("ended", repeatWhenDone);
+    const mark = v.closest("figure").querySelector(".time i");
+    if (mark) v.addEventListener("timeupdate", () => { mark.style.left = 100 * v.currentTime / v.duration + "%"; });
+  }
+  new IntersectionObserver(([e]) => {
+    const inFull = clips.some(c => c.video === document.fullscreenElement);
+    visible = e.isIntersecting || inFull; clearTimeout(timer);
+    if (!visible) clips.forEach(c => c.video.pause());
+    else if (active().every(c => c.video.ended)) repeat();
+    else active().forEach(c => { if (!c.video.ended) run(c); });
+  }, { threshold: .1 }).observe(group);
+}
+</script>
+</body>
+</html>
