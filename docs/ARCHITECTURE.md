@@ -20,7 +20,8 @@ of the methods changes across units (`#direction`).
 ## Setting
 
 - **Simulator:** RoboTwin 2.0 (this repo is a fork of it), robot `aloha_agilex` (two arms), the
-  `demo_clean` scene config, joint-space actions. Two tasks, chosen by screening (not chosen yet).
+  `demo_clean` scene config, joint-space actions. Two tasks, chosen by screening: `click_bell` (one short
+  stage) and `place_burger_fries` (two objects, several stages).
 - **Policy:** ACT (Action Chunking with Transformers), from the `XPolicyLab/` submodule. At every
   step ACT predicts the next 50 actions (a *chunk*). At test time it blends the overlapping chunks
   that cover the current step with exponential weights (*temporal ensembling*) and executes the
@@ -72,8 +73,11 @@ Three **interactive methods** are ranked (`#method-set`):
 | Risk gate | When a small learned model predicts that the episode will fail. It reads ACT's internal features, and was trained on base-ACT rollouts labelled success or failure (similar in spirit to SAFE). |
 | Uniform takeover (random control; short: uniform) | At a step drawn uniformly at random, in every rollout. It answers whether choosing when to take over helps at all (`#random-control`). |
 
-**More demos** is a reference, not ranked: instead of corrections, the expert records extra full
-demos. It is compared only at equal expert frames, to see whether labels on the policy's own states
+The poster and the project page call these Disagreement, Failure prediction and Random; the code calls
+them `disagreement`, `risk` and `uniform`.
+
+**More demos** (`moredemos`; on the page, additional demonstrations) is a reference, not ranked: instead
+of corrections, the expert records extra full demos. It is compared only at equal expert frames, to see whether labels on the policy's own states
 beat plain extra demos.
 
 ## Budget units
@@ -188,12 +192,13 @@ Upstream code is not edited, so changes to ACT's behaviour are wrappers in `inte
 | Training records (`intervention/train_records.py`) | Saves with each checkpoint its loss history, training time, commits and dataset hash; training refuses to resume on other data or settings | training run → `train_log.csv`, `run.json` |
 | Frozen-list builder (`intervention/build_seed_lists.py`) | Builds the frozen seed lists with two expert checks per candidate, no policy server | candidate seeds → test and collection lists |
 | Video recorder (`intervention/record_video.py`; the camera is in `intervention/film.py`, the labels in `intervention/label_video.py`) | Films one rollout, with or without a takeover, from a sharper copy of the head camera; the policy's own view is unchanged. The label step then marks who is in control, ACT or the expert | checkpoint + seed + optional gate → labelled clip + its outcome and handover frame |
-| Analysis | Paired tests and confidence intervals, success per unit, detection curves; results into `docs/EXPERIMENTS.md` | eval results + logs → tables and figures |
+| Analysis (`intervention/analyse.py`) | Success rates, gaps between methods and how the gaps change with the unit, with 95% intervals over the test scenes; the results are in `docs/EXPERIMENTS.md` | eval logs → printed tables |
+| Poster (`poster/`) | The poster's source, numbers and build script | eval logs + counts → poster PDF |
 
 ## Machines
 
-Simulation, expert, collection and eval run on the department's CUDA workstations, meow1 for task 1 and meow2
-for task 2 (the *task's machine*), in two conda envs: `RoboTwin` (simulator) and `act` (ACT). An eval or a rollout is a policy server
+Simulation, expert, collection and eval run on the department's CUDA workstations, meow1 for `click_bell`
+and meow2 for `place_burger_fries` (the *task's machine*; the latter's evals ran on a local RTX 4060), in two conda envs: `RoboTwin` (simulator) and `act` (ACT). An eval or a rollout is a policy server
 (act env) and a simulator client (RoboTwin env) talking over a websocket port. Training runs on
 meow3 (AMD GPUs, ROCm, env `act-rocm`), where the simulator cannot run; the risk model, both
 threshold sweeps and the budget cutter run there too. Which data each machine holds and what is

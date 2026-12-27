@@ -30,7 +30,7 @@ change) · **Per task** (computed from data by a fixed rule) · **Open** (needs 
 | [episode-loop](#episode-loop) | Every rollout runs through our own episode loop, not upstream's eval loop | Decided | all |
 | [recipe](#recipe) | One training and eval recipe for every model; train on meow3 | Decided | task owners |
 | [parameters](#parameters) | The numeric values and their status | mixed | all |
-| [open](#open) | What is not decided yet | Open | all |
+| [open](#open) | What was left open | Open | all |
 
 <a id="direction"></a>
 
@@ -609,8 +609,7 @@ screening may keep using the upstream eval.
 **Why.** Upstream's loop walks consecutive seeds, so it cannot run a frozen list; it has no point
 between steps to read gate scores and cannot hand the live env to the expert. One loop also
 evaluates every model the same way.
-**Rejected.** Monkeypatching upstream's `is_episode_end` and `notify_trial_end` (as
-`intervention/takeover_test.py` does): a seed list then needs a policy-server restart per seed.
+**Rejected.** Monkeypatching upstream's `is_episode_end` and `notify_trial_end`: a seed list then needs a policy-server restart per seed.
 
 <details><summary>Details</summary>
 
@@ -670,18 +669,17 @@ checkpoint on the test list would be selection on test data.
 | Rollout cap $N_{\max}$ | length of the frozen collection list (400 candidates); extended by appending checked seeds | Default | a method that runs out of seeds has hit the cap; report it |
 | $\lvert A\rvert$, $\lvert T\rvert$ | 100 rollouts each (seeds the expert check fails are skipped, not counted) | Default | each needs enough failures; check against each task's base success rate |
 | $\theta$, $K$ | from the sweep on T, $K \in \{1, \dots, 20\}$ | Rule and range: Decided; values: per task, per gate | [gates](#gates) |
-| Disagreement distance | L2 normalised by per-joint $\sigma$, gripper included | Default | pilot: check that the gripper does not dominate |
+| Disagreement distance | L2 normalised by per-joint $\sigma$, gripper included | Default | whether the gripper dominates was not checked |
 | Risk model | MLP, one hidden layer of 64; L2 weight by cross-validation on A; GRU if weak | Default | `intervention/risk_model.py`, [gates](#gates) |
 | Temporal ensembling weight | $`\exp(-0.01\,i)`$ | Fixed upstream | `detr/act_policy.py` |
 
 <a id="open"></a>
 
-## Not yet decided
+## Left open
 
-- Which two tasks: screened by the task owners (base success with room for both outcomes in A and
-  T, and an expert that recovers from mid-episode states).
-- Optional side analysis: the risk gate's detection against the number of failures in A (subsample
-  A, replay on T).
+- The risk gate's detection against the number of failures in A (subsample A, replay on T): not run.
+- Variation between training runs: every model was trained once ([budget-unit](#budget-unit)), so the
+  reported intervals cover the choice of test scenes only.
 
 <a id="references"></a>
 

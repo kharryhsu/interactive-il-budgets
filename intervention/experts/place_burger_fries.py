@@ -1,6 +1,6 @@
 """Stage-aware scripted expert for RoboTwin's `place_burger_fries` task.
 
-Follows the expert contract in docs/PLAN.md and docs/DECISIONS.md#expert-quality:
+Follows the expert contract in intervention/experts/__init__.py and docs/DECISIONS.md#expert-quality:
 - Entry point: `takeover(env) -> None`.
 - Continues from wherever ACT left the robot without any unrecorded resets.
 - Leaves `env.plan_success` as the planner set it and never catches
