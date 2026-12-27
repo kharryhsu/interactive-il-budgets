@@ -1,8 +1,32 @@
 # Experiments
 
-Record of the method comparison: the seeds, each task's runs with the exact commands, and the
-results. Why it is designed this way: `docs/DECISIONS.md`. The earlier pilot is archived in
-`data_manifest.md`; no models or data from it are reused here.
+Record of the method comparison: the results, the seeds, and each task's runs with their commands. Why
+it is designed this way: `docs/DECISIONS.md`. An earlier pilot is archived on the `pilot` branch; no
+models or data from it are reused here.
+
+## Results
+
+Successes on the same 100 test scenes per task. Reproduce every number and interval from the logs in git:
+
+```bash
+python intervention/analyse.py place_burger_fries
+python intervention/analyse.py click_bell
+```
+
+| Task, unit (level) | Base | Uniform | Disagreement | Risk | More demos |
+|---|---|---|---|---|---|
+| `place_burger_fries`, frames (4818) | 55 | 60 | 70 | 71 | 65 |
+| `place_burger_fries`, takeovers (28) | 55 | 70 | 70 | 77 | n/a |
+| `place_burger_fries`, rollouts (45) | 55 | 71 | 64 | 73 | n/a |
+| `click_bell`, frames (1542) | 71 | 84 | 90 | 99 | 95 |
+
+- **Does the unit matter?** The gap between disagreement and uniform changes by 17 points between equal
+  frames (+10) and equal rollouts (-7): 95% interval 5 to 30, p = 0.008. It is the only one of nine such
+  changes whose interval excludes zero, and p is about 0.07 after Bonferroni over the nine: evidence, not
+  proof.
+- Risk has the highest rate of the three under every unit, but most of its leads are within the intervals.
+- **Limits:** one collection and one training run per model, so the intervals cover the choice of test
+  scenes only. `click_bell` was run at the frame unit only.
 
 ## Seed ranges
 
@@ -23,11 +47,8 @@ checks, one seed per line, in run order; evals and collection run on them with t
 
 ## Tasks
 
-One section per task, `## <task>`, kept by the task's owner. Record each step with its exact
-commands, machine, git commit and outcome, as it happens: screening, the expert and its takeover test
-(`#expert-quality`), the base-demo choice (`#base-demos`), the base checkpoint id, the frozen lists,
-sets A and T, $\theta$, $K$ and $L_{\text{ACT}}$, the computed budget levels (`#budget-levels`), each collection, and
-each trained model and its eval.
+One section per task, `## <task>`, with each step's commands, machine, git commit and outcome, in the
+order of `docs/ARCHITECTURE.md`, "Workflow per task". Steps whose command was not kept say so.
 
 ## click_bell
 
@@ -116,11 +137,13 @@ each trained model and its eval.
   python intervention/sweep_thresholds.py click_bell --l_demo 77.1
   ```
 
-- **Step 5 collection (partial: `moredemos`, `uniform`, `disagreement`; `risk` pending)**
-  (meow1, commit `e167281`, base checkpoint `demo_clean-click_bell-aloha_agilex-joint-0`, target $F = 1542$ frames; synced all three `runs/click_bell/collect_*` to meow3):
+- **Step 5 collection**
+  (meow1, commit `e167281`, `risk` at `47af971`, base checkpoint `demo_clean-click_bell-aloha_agilex-joint-0`, target $F = 1542$ frames; synced every `runs/click_bell/collect_*` to meow3):
   - `moredemos` (meow1 GPU 0, no server): `1595` frames, `26` takeovers, `26` rollouts, `0` failed corrections, `0` seeds skipped.
   - `uniform` (meow1 GPU 3, `L_ACT = 52`): `1552` frames, `35` takeovers, `38` rollouts, `0` failed corrections, `0` seeds skipped.
   - `disagreement` (meow1 GPU 3, $\theta = 1.05, K = 20$): `1566` frames, `42` takeovers, `200` rollouts, `0` failed corrections, `0` seeds skipped.
+  - `risk` ($\theta = 0.51, K = 19$): `1548` frames, `41` takeovers, `126` rollouts, `0` failed corrections, `0` seeds skipped.
+    A queue script ran it on whichever GPU was free and stopped at any renderer error, so that no seed was skipped.
 
   ```bash
   CKPT=demo_clean-click_bell-aloha_agilex-joint-0
@@ -132,40 +155,47 @@ each trained model and its eval.
   CUDA_VISIBLE_DEVICES=3 python intervention/policy_server.py RoboTwin click_bell $CKPT arx_x5 joint 4 18093
   CUDA_VISIBLE_DEVICES=3 python intervention/collect.py click_bell --method uniform --checkpoint $CKPT --port 18093 --l_act 52 --frames 1542
   CUDA_VISIBLE_DEVICES=3 python intervention/collect.py click_bell --method disagreement --checkpoint $CKPT --port 18093 --theta 1.05 --K 20 --frames 1542
+
+  # risk: the server also runs the risk model
+  python intervention/policy_server.py RoboTwin click_bell $CKPT arx_x5 joint 4 $PORT --risk_model runs/click_bell/risk_model/model.pt
+  python intervention/collect.py click_bell --method risk --checkpoint $CKPT --port $PORT --theta 0.51 --K 19 --frames 1542
   ```
 
 - **Step 6 cuts (`frames` unit)** (meow3, `act-rocm`, CPU only, commit `e167281`; writes `runs/click_bell/cuts.csv` and `data/cut_<method>_frames/click_bell/`):
   - `cut_moredemos_frames`: `26` rollouts, `26` takeovers (`0` failed), `1542` frames (`0` failed).
   - `cut_uniform_frames`: `38` rollouts, `35` takeovers (`0` failed), `1542` frames (`0` failed).
   - `cut_disagreement_frames`: `200` rollouts, `42` takeovers (`0` failed), `1542` frames (`0` failed).
+  - `cut_risk_frames`: `126` rollouts, `41` takeovers (`0` failed), `1542` frames (`0` failed).
 
   ```bash
-  python intervention/cut_budget.py click_bell frames --methods moredemos uniform disagreement
+  python intervention/cut_budget.py click_bell frames --methods moredemos uniform disagreement  # then risk
   ```
 
 - **Step 7 training (`frames` unit)** (meow3 GPU 1, `act-rocm`, commit `e167281`, shared recipe `18750` steps; synced `policy_last.ckpt` + `dataset_stats.pkl` to meow1):
   - `cut_moredemos_frames-click_bell-aloha_agilex-joint-0`: `76` episodes (`5397` frames), final loss `0.0519`.
   - `cut_uniform_frames-click_bell-aloha_agilex-joint-0`: `85` episodes (`5397` frames), final loss `0.0497`.
   - `cut_disagreement_frames-click_bell-aloha_agilex-joint-0`: `92` episodes (`5397` frames), final loss `0.0499`.
+  - `cut_risk_frames-click_bell-aloha_agilex-joint-0`: `91` episodes (`5397` frames), last logged loss `0.0486`.
 
   ```bash
-  for DS in cut_moredemos_frames cut_uniform_frames cut_disagreement_frames; do
+  for DS in cut_moredemos_frames cut_uniform_frames cut_disagreement_frames cut_risk_frames; do
     (cd XPolicyLab/policy/ACT && bash process_data.sh $DS click_bell aloha_agilex joint)
     CUDA_VISIBLE_DEVICES=1 python intervention/train_act.py $DS click_bell aloha_agilex joint --steps 18750
   done
   ```
 
-- **Step 8 eval (`frames` unit + base)** (meow1 GPU 0, commit `e167281`, first 100 seeds of `intervention/seed_lists/click_bell_test.txt`, `0` skipped):
+- **Step 8 eval (`frames` unit + base)** (meow1, commit `e167281`, `risk` at `47af971`, first 100 seeds of `intervention/seed_lists/click_bell_test.txt`, `0` skipped):
 
   | Checkpoint | Success | vs base (`fixed` / `broke`) |
   |---|---|---|
   | `demo_clean-click_bell-aloha_agilex-joint-0` (base) | **71/100 (71.0%)** | - |
   | `cut_uniform_frames-click_bell-aloha_agilex-joint-0` | **84/100 (84.0%)** | +13 (`22` fixed, `9` broke) |
   | `cut_disagreement_frames-click_bell-aloha_agilex-joint-0` | **90/100 (90.0%)** | +19 (`26` fixed, `7` broke) |
+  | `cut_risk_frames-click_bell-aloha_agilex-joint-0` | **99/100 (99.0%)** | +28 (`29` fixed, `1` broke) |
   | `cut_moredemos_frames-click_bell-aloha_agilex-joint-0` (ref) | **95/100 (95.0%)** | +24 (`24` fixed, `0` broke) |
 
   ```bash
-  # Per DS in demo_clean cut_moredemos_frames cut_uniform_frames cut_disagreement_frames:
+  # Per DS in demo_clean cut_moredemos_frames cut_uniform_frames cut_disagreement_frames cut_risk_frames:
   CKPT=${DS}-click_bell-aloha_agilex-joint-0
   # Server (meow1 GPU 0, act env), then client (RoboTwin env)
   CUDA_VISIBLE_DEVICES=0 python intervention/policy_server.py RoboTwin click_bell $CKPT arx_x5 joint 0 18095
@@ -173,6 +203,95 @@ each trained model and its eval.
   ```
 
 ## place_burger_fries
+
+- **Owner / machine:** jimmy, meow2 (training on meow3, evals on a local RTX 4060)
+- **Step 1 screening** (seeds `200000-200050`, `demo_clean`, a screening checkpoint trained for 18750 steps on
+  the 50 downloaded demos): **31/50 = 62.0%**.
+
+  ```bash
+  # Train (meow3, act-rocm)
+  CUDA_VISIBLE_DEVICES=1 python intervention/train_act.py demo_clean place_burger_fries aloha_agilex joint --steps 18750
+
+  # Eval (meow2): server, then client
+  bash setup_eval_policy_server.sh RoboTwin place_burger_fries demo_clean-place_burger_fries-aloha_agilex-joint-0 aloha_agilex joint 1 3 act 18765
+  bash setup_eval_env_client.sh RoboTwin place_burger_fries demo_clean-place_burger_fries-aloha_agilex-joint-0 aloha_agilex joint 1 3 RoboTwin "ckpt_name=demo_clean-place_burger_fries-aloha_agilex-joint-0,action_type=joint,test_num=50" 18765 localhost
+  ```
+
+- **Step 2 stage-aware expert** (`intervention/experts/place_burger_fries.py`, before the grip fix below):
+  - Mid-episode takeover test (meow2, handover at step 60, 120 or 200): 15 handovers, all planned,
+    **recovery 14/15 (93.3%)**: 7/8 with nothing placed, 3/3 with one object placed, 4/4 with both. The test
+    script and per-episode results are only on the `dev-jimmy` branch.
+  - Base-demo check (meow2, seeds `0-9` from the initial state): **10/10**. Step-0 moves match `play_once`, so
+    the 50 downloaded demos stay (`L_demo = 240.92`, min `238`, max `243`; $F = 20\,L_{\text{demo}}$, `4818`).
+- **Step 3 base model** (meow3, 2026-12-24, after the screening checkpoint): checkpoint id
+  `demo_clean-place_burger_fries-aloha_agilex-joint-0`. Its commit and training record were not saved.
+- **Step 4 frozen seed lists and sets A/T** (meow2; the seed-list commands were not kept):
+  - Test list: 200 of 207 candidates kept. Collection list: 381 of 400 kept.
+  - Set A (seeds `300000+`, commits `9437bb9`, `f38ac3c`, `9a1a513`): **63/100** succeeded, 1 seed failed the
+    expert check. The risk model trained on 99 of them (36 failures, 63 successes).
+  - Set T (seeds `400000+`, commit `9437bb9`): **59/100** succeeded, 1 seed failed the expert check,
+    `L_ACT = 226`.
+- **Gates' thresholds** (sweep on T, meow3 and meow2, CPU only):
+  - Disagreement: **$\theta = 0.5214294791221619$, $K = 20$**; fires on 40/41 failures and 7/59 successes.
+  - Risk: **$\theta = 0.8124696612358093$, $K = 2$**; fires on 40/41 failures and 1/59 successes. Model: L2
+    weight 0.01.
+  - The risk model narrowly failed its timer check: mean $p$ on successes rises from 0.21 at step 0 to 0.35
+    at step 6, against an allowed rise of 0.1. It was accepted, since 0.35 is far below $\theta$.
+
+  ```bash
+  python intervention/risk_model.py place_burger_fries
+  python intervention/sweep_thresholds.py place_burger_fries --l_demo 240.92
+  ```
+
+- **Step 5 collection** (commit `9a1a513`; 10 rows redone at `47af971`, see the grip bug below). Every log
+  runs past the largest level cut from it:
+
+  | Method | Rollouts | Takeovers (failed) | Frames |
+  |---|---|---|---|
+  | `uniform` | 46 | 45 (2) | 7382 |
+  | `disagreement` | 60 | 30 (2) | 4914 |
+  | `risk` | 64 | 28 (2) | 6089 |
+  | `moredemos` | 23 | 23 (0) | 5015 |
+
+  Limit: `disagreement` skipped collection seeds 500001, 500003, 500005 and 500006 on a renderer error
+  ("cannot create buffer") and used later ones, so its scenes differ slightly from the other methods'.
+
+  ```bash
+  # A queue script ran these on whichever GPU was free. risk's server also gets
+  # --risk_model runs/place_burger_fries/risk_model/model.pt; moredemos needs no server.
+  CKPT=demo_clean-place_burger_fries-aloha_agilex-joint-0
+  python intervention/policy_server.py RoboTwin place_burger_fries $CKPT aloha_agilex joint 4 $PORT
+  python intervention/collect.py place_burger_fries --method uniform --checkpoint $CKPT --port $PORT --l_act 226 --frames 4818
+  python intervention/collect.py place_burger_fries --method disagreement --checkpoint $CKPT --port $PORT --theta 0.5214294791221619 --K 20 --frames 4818
+  python intervention/collect.py place_burger_fries --method risk --checkpoint $CKPT --port $PORT --theta 0.8124696612358093 --K 2 --frames 4818
+  python intervention/collect.py place_burger_fries --method moredemos --frames 4818
+  # Rerun with --takeovers 28 or --rollouts 45 to extend a log to those levels.
+  ```
+
+- **Steps 6-8 cuts, training and eval.** Cut and trained on meow3 (training commit `b43bfc6`, shared recipe).
+  Evaluated on one machine, a local RTX 4060, on the first 100 seeds of the test list, none skipped. The eval
+  logs name commit `3c85519`, which is not on GitHub; the eval commands were not kept.
+
+  | Dataset | Rollouts | Takeovers (failed) | Frames | Training episodes (frames) | Success | vs base (fixed / broke) |
+  |---|---|---|---|---|---|---|
+  | `demo_clean` (base) | - | - | - | 50 (12046) | **55** | - |
+  | `cut_uniform_frames` | 32 | 31 (2) | 4818 | 79 (16631) | **60** | 17 / 12 |
+  | `cut_disagreement_frames` | 60 | 30 (2) | 4818 | 78 (16864) | **70** | 18 / 3 |
+  | `cut_risk_frames` | 55 | 23 (2) | 4818 | 71 (16807) | **71** | 21 / 5 |
+  | `cut_moredemos_frames` | 23 | 23 (0) | 4818 | 73 (16864) | **65** | 20 / 10 |
+  | `cut_uniform_takeovers` | 29 | 28 (1) | 4322 | 77 (16368) | **70** | 21 / 6 |
+  | `cut_disagreement_takeovers` | 58 | 28 (2) | 4581 | 76 (16627) | **70** | 20 / 5 |
+  | `cut_risk_takeovers` | 64 | 28 (2) | 6089 | 76 (18078) | **77** | 25 / 3 |
+  | `cut_uniform_rollouts` | 45 | 44 (2) | 7037 | 92 (18850) | **71** | 24 / 8 |
+  | `cut_disagreement_rollouts` | 45 | 21 (2) | 3439 | 69 (15485) | **64** | 14 / 5 |
+  | `cut_risk_rollouts` | 45 | 20 (2) | 4264 | 68 (16253) | **73** | 24 / 6 |
+
+  `cut_risk_frames` trained before the expert fix below, on 15673 frames, scored 73.
+
+  ```bash
+  for UNIT in frames takeovers rollouts; do python intervention/cut_budget.py place_burger_fries $UNIT; done
+  # Then process_data.sh and train_act.py per dataset, as for click_bell.
+  ```
 
 - **Expert grip bug and the redone rollouts** (2026-12-26):
   - **The bug:** the expert took a gripper closed beside an object for one holding it, skipped the grasp and
@@ -216,5 +335,5 @@ each trained model and its eval.
   - **Outcome:** 9 of the 10 succeeded. Seeds, trigger steps and ACT's own steps equal the original runs. Failed
     takeovers: risk 9 -> 2, uniform 4 -> 2.
   - **Effect on the cuts:** the takeover level stays 28; the rollout level goes from 46 to 45. The risk frame cut
-    now has 4761 training frames, was 3627, so its model has to be retrained and evaluated again. The uniform cuts
+    now has 4761 correction frames to train on, was 3627, so its model was retrained and evaluated again. The uniform cuts
     at 4818 frames and at 28 takeovers and every disagreement cut at those levels are unchanged.

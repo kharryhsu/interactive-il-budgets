@@ -1,0 +1,60 @@
+% When each method calls the expert: what it watches (top) and the takeover it leads to (bar).
+% Illustrative curves, not logged scores.
+\newcommand{\MethodSketch}[2]{% #1 = takeover position in mm, #2 = drawing of what the method watches
+\begin{tikzpicture}[x=1mm, y=1.17mm, baseline=(current bounding box.center)]
+    \path (0,-1) rectangle (194,58);
+    \fill[cNavy!20] (0,0) rectangle (#1,14);
+    \fill[cExpert] (#1,0) rectangle (194,14);
+    \draw[cNavy, line width=0.8mm] (0,0) rectangle (194,14);
+    \node[text=cNavy, font=\fontsize{27}{30}\selectfont] at (#1/2,7) {Policy};
+    \node[text=white, font=\fontsize{27}{30}\selectfont\bfseries] at ({(194+#1)/2},7) {Expert};
+    #2
+    \fill[cExpert] (#1-5,23) -- (#1+5,23) -- (#1,14.8) -- cycle;
+\end{tikzpicture}}
+\newcommand{\SketchNote}{\fontsize{27}{31}\selectfont}
+\newcommand{\MethodRow}[3]{%
+    \begin{minipage}[c]{0.47\linewidth}\raggedright
+        {\fontsize{37}{44}\selectfont #1\par}\vspace{1.5mm}
+        {\fontsize{33}{40}\selectfont #2\par}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.51\linewidth}\raggedleft #3\end{minipage}\par}
+\newcommand{\MethodRule}{\vspace{8mm}{\color{cBorder}\rule{\linewidth}{0.6mm}}\par\vspace{8mm}}
+
+\MethodRow{\Random}{At a random timestep}{%
+    \MethodSketch{84}{
+        \foreach \x in {12,24,...,144}
+            \draw[cUniform, line width=0.8mm] (\x-4,39) -- (\x+4,39) -- (\x,32) -- cycle;
+        \fill[cUniform] (80,39) -- (88,39) -- (84,32) -- cycle;
+        \draw[cUniform, line width=1mm, densely dashed] (84,31) -- (84,24);
+        \node[anchor=west, text=cUniform, font=\SketchNote] at (6,48) {possible takeover steps};
+    }}
+\MethodRule
+\MethodRow{\Disagreement}{When overlapping action chunks disagree (adapted from STAC)}{%
+    \MethodSketch{118}{
+        % three chunks predicted one step apart; a column is one timestep, the shade its predicted action
+        \foreach \ox/\row/\shades in {
+            6/0/{18,34,52,72,58,38}, 6/1/{38,48,76,54,42,24}, 6/2/{55,70,60,36,28,14},
+            86.5/0/{22,38,52,12,20,34}, 86.5/1/{42,60,92,80,66,88}, 86.5/2/{46,48,30,92,16,50}} {
+            \foreach \shade [count=\c from 0] in \shades
+                \filldraw[draw=white, line width=0.5mm, fill=cDisagree!\shade] ({\ox+9*(\c+\row)},{40.5-7*\row}) rectangle ++(9,6.4);
+        }
+        \draw[cInk, line width=0.9mm] (33,25.4) rectangle (42,48);
+        \draw[cExpert, line width=1.1mm] (113.5,25.4) rectangle (122.5,48);
+        \node[text=cDisagree, font=\SketchNote] at (42,54) {chunks agree};
+        \node[text=cDisagree, font=\SketchNote] at (122.5,54) {chunks disagree};
+        \node[anchor=west, align=left, text=muted, font=\fontsize{23}{27}\selectfont] at (161,37) {shade =\\action\\value};
+    }}
+\MethodRule
+\MethodRow{\FailurePrediction}{When a classifier on ACT's features predicts failure (adapted from SAFE)}{%
+    \MethodSketch{104}{
+        \draw[cInk, line width=0.7mm, dashed] (0,44) -- (194,44);
+        \draw[cRisk, line width=1.3mm] (0,28) .. controls (12,31) and (20,25.5) .. (34,28.5)
+            .. controls (48,31.5) and (56,27) .. (70,31) .. controls (86,35.5) and (92,39) .. (104,44)
+;
+        \fill[cRisk] (104,44) circle (2.2);
+        \draw[cExpert, line width=1mm, densely dashed] (104,41) -- (104,24);
+        \node[anchor=west, text=cRisk, font=\SketchNote] at (0,37) {P(failure)};
+        \node[anchor=east, text=cInk, font=\SketchNote] at (194,38) {threshold};
+    }}
+\vspace{7mm}
+{\fontsize{29}{35}\selectfont\color{muted} Classifier and thresholds: set on 200 separate base policy rollouts.\par}

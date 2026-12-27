@@ -1,0 +1,39 @@
+% Three example rollouts and what each budget unit counts in them
+\begin{tikzpicture}[x=1mm, y=1.08mm]
+\newcommand{\UnitFont}{\fontsize{29}{33}\selectfont}
+\def\BarL{52}\def\BarR{192}\def\BarH{18}
+\def\ColF{240}\def\ColT{294}\def\ColR{350}
+\path (0,0) (377,0);
+% column heads: each unit's mark, then its name
+\fill[cExpert] (\ColF-13,121) rectangle (\ColF+13,130);
+\fill[cExpert] (\ColT-6,130.5) -- (\ColT+6,130.5) -- (\ColT,120.5) -- cycle;
+\draw[cNavy, line width=0.9mm] (\ColR-13,121) rectangle (\ColR+13,130);
+\foreach \x/\name in {\ColF/{Expert\\frames}, \ColT/Takeovers, \ColR/Rollouts}
+    \node[align=center, text=cNavy, font=\UnitFont\bfseries] at (\x,106.5) {\name};
+% \start = takeover step (400 = none)
+\foreach \i/\y/\start/\frames/\took in {1/72/400/0/0, 2/44/200/200/1, 3/16/300/100/1} {
+    \pgfmathsetmacro{\xt}{\BarL+(\BarR-\BarL)*(\start/400)}
+    \node[anchor=west, inner sep=0, text=cNavy, font=\UnitFont\bfseries] at (0,\y+\BarH/2) {Rollout \i};
+    \fill[cNavy!20] (\BarL,\y) rectangle (\xt,\y+\BarH);
+    \node[text=cNavy, font=\UnitFont] at ({(\BarL+\xt)/2},\y+\BarH/2) {Policy};
+    \ifnum\took>0
+        \fill[cExpert] (\xt,\y) rectangle (\BarR,\y+\BarH);
+        \node[text=white, font=\UnitFont\bfseries] at ({(\BarR+\xt)/2},\y+\BarH/2) {Expert};
+        \fill[cExpert] (\xt-5,\y+\BarH+9) -- (\xt+5,\y+\BarH+9) -- (\xt,\y+\BarH+0.8) -- cycle;
+    \fi
+    \draw[cNavy, line width=0.9mm] (\BarL,\y) rectangle (\BarR,\y+\BarH);
+    \foreach \x/\val in {\ColF/\frames, \ColT/\took, \ColR/1}
+        \node[font=\UnitFont] at (\x,\y+\BarH/2) {\val};
+}
+\draw[cInk, line width=0.7mm] (\BarL,10) -- (\BarR,10);
+\foreach \s in {0,100,...,400} {
+    \pgfmathsetmacro{\xs}{\BarL+(\BarR-\BarL)*(\s/400)}
+    \draw[cInk, line width=0.7mm] (\xs,10) -- (\xs,7);
+    \node[font=\fontsize{25}{28}\selectfont] at (\xs,0) {\s};
+}
+\node[font=\fontsize{27}{30}\selectfont] at ({(\BarL+\BarR)/2},-10.5) {Timestep};
+\draw[cInk, line width=0.7mm] (206,10) -- (377,10);
+\node[anchor=west, text=cNavy, font=\UnitFont\bfseries] at (202.5,-2) {Total};
+\foreach \x/\val in {\ColF+4/300, \ColT/2, \ColR/3}
+    \node[text=cNavy, font=\fontsize{35}{40}\selectfont\bfseries] at (\x,-2) {\val};
+\end{tikzpicture}%
